@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>62841 · 山海星行星地图推演导航</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 20%,#14364a,#06141f 65%);color:#e3eef2;font:15px/1.7 system-ui,-apple-system,sans-serif;padding:48px 24px}
+  main{max-width:920px;margin:0 auto}
+  small{font:12px monospace;letter-spacing:2px;color:#8bb4c7}
+  h1{font:34px serif;letter-spacing:5px;margin:8px 0 10px;color:#f5e4be}
+  p.lead{color:#a8c7d4;margin:0 0 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  a.card{display:block;padding:20px;border:1px solid #2f5166;border-radius:8px;background:#0b2333cc;color:inherit;text-decoration:none;transition:.18s}
+  a.card:hover{border-color:#f0d49a;transform:translateY(-2px);background:#103044}
+  .tag{display:inline-block;font:11px monospace;padding:2px 7px;border-radius:3px;background:#193e53;color:#8ae6f2;margin-bottom:8px}
+  .tag.gold{background:#47381b;color:#ffe299}
+  h2{font:19px serif;margin:4px 0 6px;color:#f7ecd5}
+  .desc{font-size:13px;color:#9fc0cd;margin:0}
+  footer{margin-top:40px;font-size:12px;color:#789eb0;border-top:1px solid #233f50;padding-top:16px}
+  footer a{color:#ebd2a0}
+</style>
+</head>
+<body>
+<main>
+  <small>62841 / SHANHAI PLANETARY ATLAS</small>
+  <h1>山海 · 九州风海志</h1>
+  <p class="lead">《山海创始史》行星地图推演交互索引 · 主创 <b>黯山</b> · 实现 <b>猫猫</b> · 校准 <b>龙龙</b></p>
+  <div class="grid">
+    <a class="card" href="maps/Shanhai-V06B.html">
+      <span class="tag gold">R01-4B · 主候选</span>
+      <h2>Shanhai-V06B（地质与古陆）</h2>
+      <p class="desc">冻结底图，新增「陆核与构造」（十六陆核、08 蓬舟双候选海台、构造线与共轭岩脉）与「古陆纪元」图层。</p>
+    </a>
+    <a class="card" href="maps/Shanhai-V06.html">
+      <span class="tag">R01-4A · 几何校准</span>
+      <h2>Shanhai-V06（龙龙校准稿）</h2>
+      <p class="desc">行星半径 7645.2 km、黄赤交角 26°、球面面积加权与大圆弧剖面基线。</p>
+    </a>
+    <a class="card" href="maps/Shanhai-V05.html">
+      <span class="tag">只读归档</span>
+      <h2>Shanhai-V05（原始底图）</h2>
+      <p class="desc">原始程序地形底图与 9550 km 旧基准留档，用于逐像元回归比对。</p>
+    </a>
+  </div>
+  <footer>
+    实验分支 <code>exp/pz1-iso</code>（PZ-1-Iso 水量守恒 + 8 纪元蓬舟航道复核）请在仓库分支与 Pull Request 中审阅。 ·
+    <a href="https://github.com/Anshankong/shanhai-atlas-62841">返回 GitHub 仓库</a>
+  </footer>
+</main>
+</body>
+</html>
