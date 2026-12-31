@@ -1,0 +1,142 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>山海 · 九州风海志</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081b29;color:#dee9ee;font:13px system-ui}header,footer,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,footer{justify-content:space-between;padding:15px 3%;border-bottom:1px solid #274152}h1,h2{font:25px serif;letter-spacing:5px;margin:2px 0}small,#read{font:11px monospace;letter-spacing:1px;color:#96bac9}button{border:1px solid #365465;background:#112a3a;color:#bfd0d9;padding:8px 11px;cursor:pointer;border-radius:3px}button.on,button:hover{background:#e9dbc1;color:#173449}main{display:grid;grid-template-columns:1fr 255px;height:calc(100dvh - 185px);min-height:510px}section{position:relative;min-width:0;overflow:hidden;background:radial-gradient(#14364a,#06141f)}canvas{display:block;width:100%;touch-action:none;cursor:crosshair}#map{height:100%;cursor:grab}aside{padding:18px;border-left:1px solid #294658;overflow:auto}nav{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 24px}nav button{padding:8px 0}#detail{line-height:1.85;color:#abc4cd}b{color:#f1d6a5;font-size:16px}#detail div{border-bottom:1px solid #294658;padding:6px 0;display:flex;justify-content:space-between}#profile{height:120px}#legend{height:7px;margin-top:20px}#read{position:absolute;left:12px;top:12px;background:#081b29cb;padding:7px;pointer-events:none}#tools{position:absolute;right:12px;bottom:12px}footer{border-top:1px solid #274152}#hint{color:#e3cfa8}
+@media(max-width:760px){main{display:flex;flex-direction:column;height:auto}section{height:53vh;min-height:330px}aside{overflow:visible}nav{grid-template-columns:repeat(5,1fr);margin:8px 0}button{padding:6px}h1{font-size:21px}}
+</style>
+<header><div><small>62841　/　PLANETARY ATLAS　05</small><h1>山海 · 九州风海志</h1></div><div class=row id=views></div><div class=row id=seasons></div><div class=row id=layers></div></header>
+<main><section><canvas id=map></canvas><span id=read>生成地形中…</span><div id=tools class=row><button id=grid>经纬网</button><button id=names>地名</button><button id=sub>−</button><button id=add>＋</button><button id=home>复位</button></div></section>
+<aside><small>REGIONS　/　选择大陆</small><nav id=list></nav><h2 id=title></h2><div id=detail></div>
+<div id=legend></div><small id=ticks></small><p id=hint>在图上点两处重绘剖面</p><canvas id=profile></canvas><small id=length></small></aside></main>
+<footer><small id=stats></small><small>拖动旋转 · 滚轮缩放 · 选洲自动定位</small><button id=save>导出当前地图 PNG</button></footer><details style="padding:12px 3%;line-height:2;color:#9fc1cc"><summary>推演依据与局限 · 读图说明</summary>沿用 V0.4 陆海分布。暂按自西向东自转、类地三圈环流估算。二分为春秋分简化共用场。北夏与北冬的风带中心在起伏的基线上偏移 4 至 8 度，叠加大陆季节性吸引或辐散与地形减速。弱风区按相对强度低于 0.42 标示，仍可能出现强对流。<br>表层环流以 2° 网格近似，用东西风南北差驱动流函数，陆地边界置零，加入西侧强化。未计入海冰、潮汐、热盐、洋流时间滞后，狭窄海峡与极区仅作参考。方向角从正北顺时针计，箭头长度仅可在同图层比较。<br>参考 NOAA Ocean Service · <a style="color:wheat" href="https://oceanservice.noaa.gov/facts/doldrums.html">赤道无风带</a> · <a style="color:wheat" href="https://oceanservice.noaa.gov/facts/horse-latitudes.html">副热带静风带</a> · <a style="color:wheat" href="https://oceanservice.noaa.gov/education/tutorial_currents/04currents3.html">大洋环流</a></details>
+<script>
+const $=id=>document.getElementById(id),D=Math.PI/180,wrap=x=>((x+540)%360)-180,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sq=x=>x*x,E=x=>Math.exp(-x),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=(l,b)=>[Math.cos(l*D)*Math.cos(b*D),Math.sin(l*D)*Math.cos(b*D),Math.sin(b*D)];
+const L=[['神州',-4,27,36,28,-.24,1500,6800,'西高东低的三级阶梯，中岳横穿腹地，山前盆地与东部平原相接。'],['苍洲',71,43,32,24,.41,560,4500,'北部冰蚀洼地密集，中央低平，南缘褶皱山脉隆起。'],['玄洲',-91,57,39,23,-.28,490,4000,'西岸冰蚀槽谷，中央低地向北敞开，东南有火山群。'],['昆洲',-66,2,24,29,.28,2650,7000,'高原内有封闭湖盆，东缘深谷密集，南侧降至山前平原。'],['炎洲',-11,-34,32,24,-.19,900,6000,'西部古地盾，中央沉积盆地，东侧裂谷与火山并列。'],['长洲',105,-26,20,36,.27,1100,6500,'西岸造山带纵贯南北，向东越过纵谷与平原，抵达古高地。'],['幽洲',-159,-22,25,30,-.4,440,2500,'低缓的古陆内部散布桌状山，东缘残存侵蚀山地。'],['瀛洲',45,-4,16,20,-.58,655,3800,'两列弯曲的火山脊之间散布低地，岛屿外围接深海。'],['溟洲',152,-81,74,15,.05,850,4500,'西部碎裂低地与东部古地盾之间，横贯山系紧邻冰下深槽。显示基岩，不含冰盖。']];
+let P=[[-6,28],[69,42],[-90,57],[-65,2],[-12,-34],[107,-29],[-159,-23],[44,-3],[152,-81],[153,35],[-118,10],[47,-53],[-91,-49],[15,80]].map(a=>V(...a)),axes=L.map(([,l,b])=>[V(l,b),V(l+90,0),V(l,b+90)]);
+function hash(x,y,z){let n=Math.imul(x,1619)^Math.imul(y,31337)^Math.imul(z,6971)^Math.imul(62841,1013);n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/2147483648-1}
+function noise(x,y,z){
+let i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),a=x-i,b=y-j,c=z-k;
+a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
+function f(h){return (hash(i,j,h)*(1-a)+hash(i+1,j,h)*a)*(1-b)+(hash(i,j+1,h)*(1-a)+hash(i+1,j+1,h)*a)*b}
+return f(k)*(1-c)+f(k+1)*c}
+function fb(x,y,z,n=5){let a=.55,s=0;while(n--){s+=noise(x,y,z)*a;x=x*2.05+9.1;y=y*2.05+4.4;z=z*2.05+13.8;a*=.5}return s}
+let w=1080,h=540,N=w*h,field=new Float32Array(N),Z=new Float32Array(N),id=new Uint8Array(N),pl=new Uint8Array(N),wt=new Float64Array(N),u=new Float32Array(N),v=new Float32Array(N),groups=L.map(()=>[]),tot=0,area=0;
+function generate(){
+let hist=new Float64Array(4000);
+for(let k=0;k<N;k++){
+let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3,[x,y,z]=V(l,b),q=[x+.23*fb(x*3+7,y*3,z*3,4),y+.23*fb(x*3,y*3+11,z*3,4),z+.23*fb(x*3,y*3,z*3+17,4)],len=Math.hypot(...q);q=q.map(t=>t/len);
+let max=-10,second=-10,m=0;
+for(let r=0;r<9;r++){let [a,e,n]=axes[r],d=dot(a,q);if(d<0)continue;
+let X=Math.atan2(dot(e,q),d)/D,Y=Math.atan2(dot(n,q),d)/D,c=Math.cos(L[r][5]),s=Math.sin(L[r][5]),f=1-Math.hypot((X*c-Y*s)/L[r][3],(X*s+Y*c)/L[r][4]);
+if(r===8)f=1-Math.hypot(X/43,Y/18);
+if(r===7)f-=.18;if(!r)f-=.45*E(sq(X-25)/95+sq(Y+2)/38);
+if(f>max){second=max;max=f;m=r}else second=Math.max(second,f)}
+let p=V(l,b),[a,e,n]=axes[m];u[k]=Math.atan2(dot(e,p),dot(a,p))/D;v[k]=Math.atan2(dot(n,p),dot(a,p))/D;
+let fine=fb(x*19+13,y*19,z*19),f=max+.49*fb(x*5,y*5,z*5)+.27*fine;if(m===7)f+=fine*.53;
+let a1=-10,a2=-10;
+for(let r=0;r<P.length;r++){let d=dot(P[r],q);if(d>a1){a2=a1;a1=d;pl[k]=r}else if(d>a2)a2=d}
+let arc=noise(x*9+2,y*9,z*9);if(f<-.16&&E((a1-a2)*19)>.66&&arc>.39)f=Math.max(f,-.22+(arc-.39)*.38+fine*.23);
+if(max-second<.14)f=Math.min(f,-.65+4*(max-second));field[k]=f;id[k]=m;wt[k]=Math.cos(b*D);tot+=wt[k];hist[cl(Math.floor((f+2)*1000),0,3999)]+=wt[k]}
+let sea=0,sum=0;for(let i=3999;i>=0;i--){sum+=hist[i];if(sum>=tot*.38){sea=i/1000-2;break}}
+for(let k=0;k<N;k++){
+let f=field[k]-sea,m=id[k],x=u[k],y=v[k],n=fb(x*.21,y*.21,m+1),t=fb(x*.11+4,y*.14,37);
+if(f<=0){Z[k]=-Math.max(5,(4900+650*n)*(1-E(sq(f*4)))+200*cl(-f*7));continue}
+area+=wt[k];groups[m].push(k);
+let a=x+t*5,b=y+n*3,r=0,amp=.6;
+for(let j=0;j<5;j++){let q=2**j;r+=amp*sq(1-Math.abs(noise((a+n)*q*.35,b*q*.34,j+4)));amp*=.51}
+let G=(X,Y,A,B)=>E(sq((a-X)/A)+sq((b-Y)/B)),ridge=(d,s)=>E(sq(d/s))*(.21+1.2*r),cone=(d,s)=>ridge(d,s)*cl((n+.25)*2.4),F=(q)=>cl(q)*cl(q)*(3-2*cl(q)),S=Math.sin,H=0;
+switch(m){
+case 0:H=220+1120*F((13-a)/12)+2580*F((-5-a)/13)+190*n+550*r*r;
+H+=2000*ridge(a+16-.35*b+2*S(b*.25),4)+1850*ridge(b+2+2*S(a*.2),2.8)*G(5,0,20,13)+1650*ridge(a-9+3*S(b*.17),2.7)+1550*ridge(b-13-S(a*.3),2.8)*G(-13,14,15,8)+1100*ridge(b+15+2*S(a*.23),3)+950*ridge(a-24+.35*b,2.5);
+H*=1-.68*G(-4,-7,6,5)-.53*G(-17,11,8,4)-.72*G(19,5,8,8);break;
+case 1:H=220+220*t+220*r+650*G(16,3,10,17)+1250*ridge(a+20+b*.18,5)+3300*ridge(b+15-3*S(a*.17),3.3);H*=1-.78*G(3,-5,10,5)-.7*F(b/12)*F((n+.15)*3);break;
+case 2:H=160+650*G(17,3,14,17)+220*r+950*ridge(b+13+S(a*.3),4)+2900*cone(a-23-.32*b,3)*F(-b/8)+1500*ridge(a+26,6)*sq(S(b*1.4+n));H*=1-.6*G(-5,4,11,17);break;
+case 3:H=650+3600*G(-3,3,25,26)+2100*ridge(a+8+3*S(b*.2),4)+1100*r;H*=1-.45*G(-3,5,7,5)-.45*G(-14,-4,6,8)-.38*G(15,0,8,16)*sq(S(b*1.3+t));H*=.35+.65*F((b+27)/14);break;
+case 4:{let d=a-9-3*S(b*.16);H=650+380*t+350*r+560*G(-17,4,10,18)+1600*ridge(Math.abs(d)-3,2)+3400*cone(d-4,1.6);H*=1-.67*G(-4,2,10,12)-.85*E(sq(d/1.3));break}
+case 5:{let d=a+10-b*.26+2*S(b*.16);H=260+180*n+330*r+4500*ridge(d,4)+900*ridge(d-6,2)+850*G(10,1,6,22);H*=1-.56*G(2,-2,5,18);break}
+case 6:H=280+150*n+170*r+850*F((t+.02)*7)*G(-10,6,13,14)+1300*ridge(a-15+S(b*.2),3.3);H*=1-.84*G(0,-5,9,9);break;
+case 7:{let d=a+3*S(b*.21);H=170+350*r+1700*cone(d+6,3)+2200*cone(d-5,2.8)+600*ridge(d,7);break}
+case 8:{let d=a+3*S(b*.26)+b*.55;H=240+700*F((a+4)/20)+280*r+220*n+2900*ridge(d-2,3.4)+1450*cone(b-10,3)+800*G(-24,0,11,17)*sq(S(b*1.5+t))-1750*G(-10,0,9,8)-950*E(sq((d+6)/2))*G(-6,0,14,18);break}
+}
+Z[k]=(m===8?H:Math.max(10,H))*F(f/.13)
+}
+groups.forEach((g,m)=>{
+let peak=0,A=0,low=0,min=1e5;for(let k of g){land[k]=1;peak=Math.max(peak,Z[k]);A+=wt[k]}
+let lo=.001,hi=16,avg;
+for(let j=0;j<19;j++){let t=(hi+lo)/2,s=0;for(let k of g){let z=Z[k]<0?Z[k]:Math.max(2,L[m][7]*(Z[k]/peak)**t);s+=z*wt[k];if(j===18){Z[k]=z;min=Math.min(z,min);if(z<500)low+=wt[k]}}
+avg=s/A;if(avg>L[m][6])lo=t;else hi=t}
+metrics.push([Math.round(A/tot*4*Math.PI*9550**2/10000),Math.round(avg),Math.round(min),Math.round(low/A*100)])})
+$('stats').textContent='V0.5　推演稿　/　1.2 g　·　陆地 '+(100*area/tot).toFixed(1)+'%　·　半径暂取 9550 km'
+}
+const land=new Uint8Array(N),metrics=[],C=$('map'),ctx=C.getContext('2d'),tex=new Uint32Array(N);
+let globe=false,mode=3,lon=0,lat=0,zoom=1,grid=false,names=true,m=8,path=[],pending=false,W,H,R,B;
+const stops=[[-5500,13,41,67],[-1500,27,81,111],[0,85,160,172],[1,54,122,94],[500,141,169,107],[1500,204,184,127],[3000,173,116,83],[4500,217,194,166],[6500,255,255,242]];
+let manual=false,season=0,air=[],flow=[],wet=[],nx=180,ny=90;
+function wind(l,b){
+let d=b-2.1*Math.sin(l*D*4)-1.3*Math.cos(l*D*7)-season*(6+2*Math.sin((l+30)*D*3)),a=Math.abs(d),s=Math.sign(d),f=Math.sin(a*Math.PI/30),x=-f*(a>30&&a<60?1.35:1),y=-s*f*.46;
+for(let [,i,j,r] of L){let dx=wrap(i-l)*Math.cos(b*D),dy=j-b,k=season*Math.tanh(j/18)*.024*E((dx*dx+dy*dy)/sq(r*.92));x+=dx*k;y+=dy*k}
+let z=Z[idx([l,b])],w=z>0?1/(1+z/3000):1;return [x*w,y*w]}
+function climate(){
+let p=new Float64Array(nx*ny),src=p.slice();
+for(let i=0;i<p.length;i++){let l=i%nx*2-179,b=89-2*Math.floor(i/nx);wet[i]=!land[idx([l,b])];air[i]=wind(l,b);src[i]=-(wind(l,b+2)[0]-wind(l,b-2)[0])}
+for(let t=0;t<250;t++)for(let i=nx;i<p.length-nx;i++)if(wet[i]){let j=i%nx;p[i]=(p[i-nx]+p[i+nx]+1.14*p[j===179?i-179:i+1]+.86*p[j?i-1:i+179]+src[i])/4}
+for(let i=nx;i<p.length-nx;i++){let j=i%nx;flow[i]=[p[i-nx]-p[i+nx],p[j?i-1:i+179]-p[j===179?i-179:i+1]]}}
+function cell(l,b){return cl(Math.floor((90-b)/2),0,89)*nx+Math.floor((wrap(l)+180)/2)%nx}
+function quiet(l,b){let d=Math.abs(b-2.1*Math.sin(l*D*4)-1.3*Math.cos(l*D*7)-season*(6+2*Math.sin((l+30)*D*3)));return d<10?1:Math.abs(d-30)<9?2:0}
+function arrows(){
+ctx.save();ctx.lineWidth=1.5;let sea=mode===4,step=sea?33:41;
+for(let y=18;y<H;y+=step)for(let x=18;x<W;x+=step){
+let pt=inv(x,y);if(!pt)continue;let [l,b]=pt,i=cell(l,b),v=sea?flow[i]:air[i];if(!v||Math.abs(b)>85||sea&&(!wet[i]||land[idx(pt)]))continue;
+let [a,c]=v,t=Math.hypot(a,c);if(t<(sea?.18:.16))continue;
+let q=xy(l+a*.1/Math.cos(b*D),b+c*.1);if(!q||Math.abs(q[0]-x)>R*.4)continue;
+let ang=Math.atan2(q[1]-y,q[0]-x),r=5+Math.min(8,t*(sea?2:6));
+if(sea&&[-1,-.5,.5,1].some(d=>{let e=inv(x+r*d*Math.cos(ang),y+r*d*Math.sin(ang));return !e||land[idx(e)]}))continue;
+ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle=sea?(Math.abs(c)<t*.23?'#faf8dc':c*b>0?'#ff9770':'#67e7ff'):'#fffae4';ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(r,0);ctx.lineTo(r-5,-3);ctx.moveTo(r,0);ctx.lineTo(r-5,3);ctx.stroke();ctx.restore()}
+ctx.restore()}
+function update(){
+climate();paint();sync();draw()}
+function paint(){
+for(let k=0;k<N;k++){let z=Z[k],j=1;while(j<stops.length-1&&z>stops[j][0])j++;let a=stops[j-1],b=stops[j],t=cl((z-a[0])/(b[0]-a[0])),p=k%w?k-1:k+w-1,q=k<w?k:k-w,s=cl(1+(Z[p]+Z[q]-2*z)/3400,.55,1.4);
+let col=land[k]&&z<0?[142,140,207]:[1,2,3].map(i=>a[i]+t*(b[i]-a[i]));
+if(mode===1&&land[k])col=[175,179,174];
+if(mode===2){col=[0,2,4].map(i=>130+65*Math.sin(pl[k]*2.4+i));s=land[k]?1:.52;if(pl[k]!=pl[p]||pl[k]!=pl[q]){col=[255,224,160];s=1}}
+if(mode>=3){
+let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3;
+if(land[k])col=col.map((x,j)=>x*.51+[23,36,42][j]);
+else if(mode===3){let q=quiet(l,b);if(q&&Math.hypot(...air[cell(l,b)])<.42)col=q===1?[25,137,145]:[155,107,60]}
+}
+let [r,g,h]=col.map(x=>cl(Math.round(x*s),0,255));tex[k]=0xff000000|h<<16|g<<8|r}
+$('legend').style.background=['linear-gradient(90deg,#367a5e,#8da96b,#ccb87f,#ad7453,#d9c2a6,white)','linear-gradient(90deg,#606662,#eee)','linear-gradient(90deg,#557183,#ffe0a0)','linear-gradient(90deg,#198991 50%,#9b6b3c 50%)','linear-gradient(90deg,#ff9770,#faf8dc,#67e7ff)'][mode]
+$('ticks').textContent=['陆高 0 / 500 / 1500 / 3000 / 4500 / 6500 m　紫色为冰下负地形','西北光照 · 明暗表示坡向','色块为假想板块 · 金线为边界','青绿 · 赤道弱风　赭金 · 副热带弱风。箭头指向风吹去的方向，越长越强。','橙 · 向极　白 · 近东西向　蓝 · 向赤道。颜色表示流向，未模拟水温。'][mode]}
+function ll(p){return [Math.atan2(p[1],p[0])/D,Math.asin(cl(p[2],-1,1))/D]}
+function inv(x,y){x=(x-W/2)/R;y=(H/2-y)/R;if(!globe)return Math.abs(y+lat*D)>Math.PI/2?null:[wrap(lon+x/D),lat+y/D];let d=1-x*x-y*y;if(d<0)return null;return ll(B[0].map((v,i)=>v*Math.sqrt(d)+B[1][i]*x+B[2][i]*y))}
+function xy(l,b){let p=V(l,b);if(globe&&dot(p,B[0])<0)return null;return [W/2+R*(globe?dot(p,B[1]):wrap(l-lon)*D),H/2-R*(globe?dot(p,B[2]):(b-lat)*D)]}
+function idx([l,b]){return cl(Math.floor((90-b)*3),0,h-1)*w+Math.floor((wrap(l)+180)*3)%w}
+function draw(){
+W=C.width=C.clientWidth;H=C.height=C.clientHeight;R=zoom*(globe?.465*Math.min(W,H):Math.min(W,H*2)/Math.PI/2);B=[V(lon,lat),V(lon+90,0),V(lon,lat+90)];
+let im=ctx.createImageData(W,H),buf=new Uint32Array(im.data.buffer)
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let p=inv(x,y);if(p)buf[y*W+x]=tex[idx(p)]}
+ctx.putImageData(im,0,0)
+function line(points,color){ctx.strokeStyle=color;ctx.beginPath();let prev;for(let p of points){let a=xy(...p);if(a){if(prev&&Math.abs(prev[0]-a[0])<R)ctx.lineTo(...a);else ctx.moveTo(...a)}prev=a}ctx.stroke()}
+if(grid){for(let l=-180;l<180;l+=30)line(Array.from({length:181},(_,i)=>[l,i-90]),'#ffffff44');for(let b=-60;b<=60;b+=30)line(Array.from({length:361},(_,i)=>[i-180,b]),'#ffffff44')}
+if(mode>=3)arrows();function label(p,str,color){let a=xy(...p);if(!a)return;ctx.textAlign='center';ctx.font='bold 15px sans-serif';ctx.strokeStyle='#071e32bb';ctx.lineWidth=4;ctx.strokeText(str,...a);ctx.fillStyle=color;ctx.fillText(str,...a)}
+if(names)L.forEach(([n,l,b],i)=>label([l,b],n,i===m?'#ffe195':'white'))
+ctx.lineWidth=1.6;if(mode<3||manual)line(path,'#fff3c4');if(path.length&&(mode<3||manual)){label(path[0],'A','#ffe195');if(!pending)label(path.at(-1),'B','#ffe195')}}
+function section(a,b){pending=false;let angle=Math.acos(cl(dot(a,b),-1,1));path=Array.from({length:301},(_,i)=>{let p=a.map((x,j)=>x*(300-i)+b[j]*i),r=Math.hypot(...p);return ll(p.map(x=>x/r))});
+let c=$('profile'),g=c.getContext('2d');c.width=c.clientWidth;c.height=120;let z=path.map(p=>Z[idx(p)]),lo=Math.min(-100,...z),hi=Math.max(100,...z),Y=x=>19+80*(hi-x)/(hi-lo);
+z.forEach((x,i)=>{g.fillStyle=land[idx(path[i])]?(x<0?'#aaa1e1':'#ddc593'):'#4789ab';g.fillRect(i*c.width/301,Y(0),c.width/301+1,Y(x)-Y(0))});g.fillStyle='#bdd6df';g.fillRect(0,Y(0),c.width,1);g.fillText('A    '+Math.round(hi)+' m',1,12);g.fillText(Math.round(lo)+' m',1,114);g.fillText('B',c.width-12,12);$('length').textContent='剖面弧长约 '+Math.round(angle*9550)+' km · 基准面 0 m';$('hint').textContent='在图上点两处重绘剖面'}
+function select(i,focus=true){manual=false;m=i;let [n,l,b,x,y,,avg,peak,desc]=L[i],[A,mean,min,low]=metrics[i];$('title').textContent=n;$('detail').innerHTML='<p>'+desc+'</p>'+[['面积',A+' 万 km²'],['平均海拔',mean+' m'],['最低 / 最高',min+' / '+peak+' m'],['低于 500 m',low+'%']].map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('');
+if(focus){lon=l;lat=b;globe=true;zoom=.88/Math.sin((i===8?47:Math.max(x,y)+8)*D)}
+let f=s=>axes[i][0].map((a,j)=>a*Math.cos(s)+axes[i][1][j]*Math.sin(s)),d=(i===8?36:x*.88)*D;section(f(-d),f(d));sync();draw()}
+function buttons(el,arr,fn){arr.forEach((a,i)=>{let b=document.createElement('button');b.textContent=a;b.onclick=()=>fn(i);$(el).append(b)})}
+function sync(){for(let [el,i] of [['views',+globe],['layers',mode],['seasons',season+1],['list',m]])[...$(el).children].forEach((b,j)=>b.classList.toggle('on',j===i));$('grid').classList.toggle('on',grid);$('names').classList.toggle('on',names)}
+buttons('views',['世界全图','球面'],i=>{globe=!!i;zoom=1;if(!i)lat=lon=0;sync();draw()});buttons('seasons',['北冬','二分','北夏'],i=>{season=i-1;update()});buttons('layers',['高程','山影','板块','风带','洋流'],i=>{mode=i;paint();sync();draw()});buttons('list',L.map(x=>x[0]),select)
+$('grid').onclick=()=>{grid=!grid;sync();draw()};$('names').onclick=()=>{names=!names;sync();draw()};$('home').onclick=()=>{$('views').firstChild.click();select(m,false)}
+function scale(t){zoom=cl(zoom*t,1,6);draw()}
+$('add').onclick=()=>scale(1.25);$('sub').onclick=()=>scale(.8);C.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.87:1/.87)}
+let drag,raf;C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,lon,lat,false]}
+C.onpointermove=e=>{let x=e.offsetX,y=e.offsetY;if(drag){let [a,b,l,t]=drag;if(Math.hypot(x-a,y-b)>4)drag[4]=true;if(drag[4]){lon=wrap(l+(a-x)/R/D);lat=cl(t+(y-b)/R/D,-90,90);cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}return}
+let p=inv(x,y);if(p){let k=idx(p);$('read').textContent=(land[k]?L[id[k]][0]:'海洋')+'　'+p.map(x=>x.toFixed(1)+'°').join(' ')+'　'+Math.round(Z[k])+' m';if(mode>=3){let i=cell(...p),v=mode===3?air[i]:flow[i];if(v&&(mode===3||wet[i]&&!land[k]))$('read').textContent+=' · '+(mode===3?'风':'流')+'向 '+((Math.round(Math.atan2(...v)/D)+360)%360)+'°'}}}
+C.onpointercancel=()=>drag=null;C.onpointerup=e=>{let p=inv(e.offsetX,e.offsetY),ok=drag&&!drag[4];drag=null;if(!ok||!p)return;manual=true;if(!pending){path=[p];pending=true;$('hint').textContent='再点一处设定 B 点';$('profile').width=200;$('length').textContent=''}else section(V(...path[0]),V(...p));draw()}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=C.toDataURL();a.download='Shanhai-V05-map.png';a.click()}
+generate();climate();paint();select(0,false);$('read').textContent='移动指针查看经纬度与高程';window.onresize=draw
+</script>
