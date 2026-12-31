@@ -1,0 +1,570 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>山海 · 九州风海志 V06B-Iso（实验分支：PZ-1-Iso 水量守恒 + 8纪元航道）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081b29;color:#dee9ee;font:13px system-ui}header,footer,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,footer{justify-content:space-between;padding:13px 2.6%;border-bottom:1px solid #274152}h1,h2{font:24px serif;letter-spacing:4px;margin:2px 0}small,#read{font:11px monospace;letter-spacing:1px;color:#96bac9}button{border:1px solid #365465;background:#112a3a;color:#bfd0d9;padding:7px 10px;cursor:pointer;border-radius:3px;font-size:12px}button.on,button:hover{background:#e9dbc1;color:#173449}button.geo-btn{border-color:#4b7a8a;background:#0e3142;color:#c9eef5}button.geo-btn.on,button.geo-btn:hover{background:#7ee0ec;color:#08222e}main{display:grid;grid-template-columns:1fr 296px;height:calc(100dvh - 185px);min-height:530px}section{position:relative;min-width:0;overflow:hidden;background:radial-gradient(#14364a,#06141f)}canvas{display:block;width:100%;touch-action:none;cursor:crosshair}#map{height:100%;cursor:grab}aside{padding:16px;border-left:1px solid #294658;overflow:auto}nav{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 14px}nav button{padding:7px 0}#geolist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 16px}#geolist button{padding:7px 4px;font-size:11.5px}#detail{line-height:1.75;color:#abc4cd;font-size:12.5px}b{color:#f1d6a5;font-size:13.5px}#detail div{border-bottom:1px solid #294658;padding:5px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#detail div span{white-space:nowrap;flex-shrink:0;color:#8eb2c2}#profile{height:118px}#legend{height:8px;margin-top:16px;border-radius:2px}#read{position:absolute;left:12px;top:12px;background:#081b29dc;border:1px solid #29485a;padding:7px 9px;pointer-events:none;max-width:calc(100% - 24px);line-height:1.5}#epochbar{position:absolute;left:12px;bottom:58px;background:#071824eb;border:1px solid #3c6a82;padding:6px 10px;border-radius:4px;display:none;max-width:calc(100% - 24px);z-index:5}#tools{position:absolute;right:12px;bottom:12px;justify-content:flex-end;z-index:4}footer{border-top:1px solid #274152}#hint{color:#e3cfa8;margin:8px 0 4px}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;margin-right:4px;background:#17384c;color:#ffdca8;border:1px solid #3a6278}
+@media(max-width:860px){main{display:flex;flex-direction:column;height:auto}section{height:55vh;min-height:360px}aside{overflow:visible}nav{grid-template-columns:repeat(5,1fr);margin:8px 0}button{padding:6px}h1{font-size:20px}#epochbar{bottom:52px}}
+</style>
+<header><div><small>62841　/　PLANETARY ATLAS　06B-Iso · 独立实验分支（保留 V06B 原版）</small><h1>山海 · 九州风海志</h1></div><div class=row id=views></div><div class=row id=seasons></div><div class=row id=layers></div></header>
+<main><section><canvas id=map></canvas><span id=read>生成地形中…</span>
+<div id=epochbar class=row><small style="color:#ffdca8;margin-right:4px">古陆纪元（深幔参考系）</small><div id=epochs class=row></div><button id=orbitbtn class="geo-btn on">蓬舟航道</button></div>
+<div id=tools class=row><button id=tect class=geo-btn>构造线 / 线索</button><button id=pzbtn class=geo-btn>蓬舟: 南缘PZ-1</button><button id=isobtn class=geo-btn>DEM: 冻结原版</button><button id=grid>经纬网</button><button id=zones>回归线 / 极圈</button><button id=names>地名</button><button id=sub>−</button><button id=add>＋</button><button id=home>复位</button></div></section>
+<aside><small>REGIONS　/　现代九洲（底图冻结）</small><nav id=list></nav>
+<small>R01-4B　/　地质与古陆专题（非第十洲）</small><div id=geolist></div>
+<h2 id=title></h2><div id=detail></div>
+<div id=legend></div><small id=ticks style="display:block;margin-top:6px;line-height:1.5"></small><p id=hint>在图上点两处重绘剖面</p><canvas id=profile></canvas><small id=length></small><p><small id=scaleinfo></small></p></aside></main>
+<footer><small id=stats></small><small>拖动旋转 · 滚轮缩放 · 选洲或地质专题自动定位</small><button id=save>导出当前地图 PNG</button></footer>
+<details style="padding:12px 2.6%;line-height:1.95;color:#9fc1cc"><summary>推演依据与局限 · V06B（R01-4B 地质与古陆）读图说明</summary>
+<b>实验分支声明（V06B-Iso）</b>：本文件为独立数值实验分支，<b>独立实验分支</b>，原版 <code>Shanhai-V06B.html</code> 未作任何改动留作对照。新增① <code>DEM</code> 三态切换（冻结原版 / 无补偿+2.694 m静态淹没预警［排开 122.63 万 km³，连通漫水 1,942 像元，其中 1,730 个压平于 V05 <code>Math.max(2,...)</code> 下限］/ 深海容量补偿 <code>PZ-1-Iso</code>［远洋 Z&lt;-3800 m 共 239,334 像元均加深 4.0108 m，数值容积守恒残余 -20.16 km³≈-0.044 mm［非真实地质均衡机制］，0 海岸线改动］）；② 古陆纪元补齐 <code>950 Ma (90°E_M,60°N)</code> 与 <code>700 Ma (180°_M,0°)</code> 节点，1000 Ma <code>15</code> 号陆核微收至 <code>(-33°_M,8°N)</code> 使重峦陆全部 18 块陆核陆架外缘 ≤ 64.57°（≤65°净空圈），并标绘 <code>PZ-1</code> 等效圆半径 797.9 km 与离散节点动态瞬时边缘净距（不等同全程连续无碰撞证明）。<br><b>底图冻结与几何基准</b>：行星半径 7645.2 km（1.2 g，全球面积 7.345 亿 km²，纬差 1° = 133.43 km），黄赤交角 26°（回归线 ±26°、极圈 ±64°）。<b>本版严格冻结 V05/V06 全部海岸线、陆海掩膜（233,955 陆地像元）、Z 高程数组、随机种子与九洲分区，未新增第十洲。</b><br>
+<b>十六陆核与现代板块区分</b>：「陆核与构造」层标绘行星地质候选工作方案的十六块原始克拉通陆核谱系（三大 01–03、五中 04–08、八小 09–16，约占现代大陆地壳 20.8%），并与后世增生造山带、沉积盆地盖层及瀛洲年轻火山岛弧区分。古老陆核编号追踪岩石谱系，不等同于 V05/V06 的 14 个程序 Voronoi 板块分区（P00–P13）；后者仅为近似几何分区，非已验证的板块动力学重建。<br>
+<b>08 蓬舟候选范围与底图海底诊断</b>：按当前工作目标（现代大陆地壳约 200 万 km²，约 95% 沉没、约 10 万 km² 出露，残岛暂归瀛洲外缘并与两列年轻火山岛弧分开），提供零底图修改双候选：首选 <b>南缘海台 PZ-1</b>（总计 200.00 万 km²：出露残岛 10.23 万 km²［5.11%，含西残岛 #07 与东残岛 #12 保存同源古岩脉带，相距约 1,950 km］+ 连续沉没减薄陆壳 189.78 万 km²［94.89%］）与备选 <b>东缘长弧 PZ-2</b>（总计 200.10 万 km²：出露 10.11 万 + 沉没 189.99 万 km²）。因 V06 原始海底公式未内置沉没大陆海台项，冻结 DEM 上沉没区外缘有约 19%–35% 像元水深落入 −2800 至 −5033 m；Airy 均衡浅海台地形修补提案（PZ-1-Iso）详见科学边界说明，裁决前不修改冻结底图。<br>
+<b>古陆纪元参考系与古地磁边界</b>：「古陆纪元」采用深部地幔假想参考系（以 12 亿年前蓬舟赤道出发点为 0°_M，现代对照取 λ_geo = λ_M + 35°）。10 亿年前重峦陆主体全部位于蓬舟轨道极点（90°W_M, 30°N）65° 净空圈内（距理想航道 ≥ 3,861 km > 3,336 km 下限）。<b>科学边界声明</b>：古地磁倾角（tan I = 2 tan λ）仅能约束陆块古纬度与旋转，不能单独恢复古经度；图中古陆块轮廓为面积量级与拓扑关系示意，非精确古海岸线。<br>
+参考：<a style="color:wheat" href="https://rock.geosociety.org/net/gsatoday/archive/27/3/abstract/GSATG321A.1.htm">Mortimer et al. (2017) 西兰大陆减薄与沉降 (GSA Today)</a> · <a style="color:wheat" href="https://volcanoes.usgs.gov/about/edu/dynamicplanet/nutshell.php">USGS 板块运动速度</a> · <a style="color:wheat" href="https://www.sciencedirect.com/science/article/pii/S0301926816302431">太古宙早期大陆地壳部分熔融模型 (Precambrian Research)</a> · NOAA Ocean Service
+</details>
+<script>
+const $=id=>document.getElementById(id),D=Math.PI/180,wrap=x=>((x+540)%360)-180,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sq=x=>x*x,E=x=>Math.exp(-x),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=(l,b)=>[Math.cos(l*D)*Math.cos(b*D),Math.sin(l*D)*Math.cos(b*D),Math.sin(b*D)];
+const PLANET_RADIUS=7645.2,OLD_RADIUS=9550,OBLIQUITY=26,SURFACE_AREA=4*Math.PI*PLANET_RADIUS**2;
+const L=[['神州',-4,27,36,28,-.24,1500,6800,'西高东低的三级阶梯，中岳横穿腹地，山前盆地与东部平原相接。'],['苍洲',71,43,32,24,.41,560,4500,'北部冰蚀洼地密集，中央低平，南缘褶皱山脉隆起。'],['玄洲',-91,57,39,23,-.28,490,4000,'西岸冰蚀槽谷，中央低地向北敞开，东南有火山群。'],['昆洲',-66,2,24,29,.28,2650,7000,'高原内有封闭湖盆，东缘深谷密集，南侧降至山前平原。'],['炎洲',-11,-34,32,24,-.19,900,6000,'西部古地盾，中央沉积盆地，东侧裂谷与火山并列。'],['长洲',105,-26,20,36,.27,1100,6500,'西岸造山带纵贯南北，向东越过纵谷与平原，抵达古高地。'],['幽洲',-159,-22,25,30,-.4,440,2500,'低缓的古陆内部散布桌状山，东缘残存侵蚀山地。'],['瀛洲',45,-4,16,20,-.58,655,3800,'两列弯曲的火山脊之间散布低地，岛屿外围接深海。'],['溟洲',152,-81,74,15,.05,850,4500,'西部碎裂低地与东部古地盾之间，横贯山系紧邻冰下深槽。显示基岩，不含冰盖。']];
+let P=[[-6,28],[69,42],[-90,57],[-65,2],[-12,-34],[107,-29],[-159,-23],[44,-3],[152,-81],[153,35],[-118,10],[47,-53],[-91,-49],[15,80]].map(a=>V(...a)),axes=L.map(([,l,b])=>[V(l,b),V(l+90,0),V(l,b+90)]);
+function hash(x,y,z){let n=Math.imul(x,1619)^Math.imul(y,31337)^Math.imul(z,6971)^Math.imul(62841,1013);n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/2147483648-1}
+function noise(x,y,z){
+let i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),a=x-i,b=y-j,c=z-k;
+a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
+function f(h){return (hash(i,j,h)*(1-a)+hash(i+1,j,h)*a)*(1-b)+(hash(i,j+1,h)*(1-a)+hash(i+1,j+1,h)*a)*b}
+return f(k)*(1-c)+f(k+1)*c}
+function fb(x,y,z,n=5){let a=.55,s=0;while(n--){s+=noise(x,y,z)*a;x=x*2.05+9.1;y=y*2.05+4.4;z=z*2.05+13.8;a*=.5}return s}
+let w=1080,h=540,N=w*h,field=new Float32Array(N),Z=new Float32Array(N),id=new Uint8Array(N),pl=new Uint8Array(N),wt=new Float64Array(N),u=new Float32Array(N),v=new Float32Array(N),groups=L.map(()=>[]),tot=0,area=0;
+function generate(){
+let hist=new Float64Array(4000);
+for(let k=0;k<N;k++){
+let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3,[x,y,z]=V(l,b),q=[x+.23*fb(x*3+7,y*3,z*3,4),y+.23*fb(x*3,y*3+11,z*3,4),z+.23*fb(x*3,y*3,z*3+17,4)],len=Math.hypot(...q);q=q.map(t=>t/len);
+let max=-10,second=-10,m=0;
+for(let r=0;r<9;r++){let [a,e,n]=axes[r],d=dot(a,q);if(d<0)continue;
+let X=Math.atan2(dot(e,q),d)/D,Y=Math.atan2(dot(n,q),d)/D,c=Math.cos(L[r][5]),s=Math.sin(L[r][5]),f=1-Math.hypot((X*c-Y*s)/L[r][3],(X*s+Y*c)/L[r][4]);
+if(r===8)f=1-Math.hypot(X/43,Y/18);
+if(r===7)f-=.18;if(!r)f-=.45*E(sq(X-25)/95+sq(Y+2)/38);
+if(f>max){second=max;max=f;m=r}else second=Math.max(second,f)}
+let p=V(l,b),[a,e,n]=axes[m];u[k]=Math.atan2(dot(e,p),dot(a,p))/D;v[k]=Math.atan2(dot(n,p),dot(a,p))/D;
+let fine=fb(x*19+13,y*19,z*19),f=max+.49*fb(x*5,y*5,z*5)+.27*fine;if(m===7)f+=fine*.53;
+let a1=-10,a2=-10;
+for(let r=0;r<P.length;r++){let d=dot(P[r],q);if(d>a1){a2=a1;a1=d;pl[k]=r}else if(d>a2)a2=d}
+let arc=noise(x*9+2,y*9,z*9);if(f<-.16&&E((a1-a2)*19)>.66&&arc>.39)f=Math.max(f,-.22+(arc-.39)*.38+fine*.23);
+if(max-second<.14)f=Math.min(f,-.65+4*(max-second));field[k]=f;id[k]=m;wt[k]=Math.cos(b*D);tot+=wt[k];hist[cl(Math.floor((f+2)*1000),0,3999)]+=wt[k]}
+let sea=0,sum=0;for(let i=3999;i>=0;i--){sum+=hist[i];if(sum>=tot*.38){sea=i/1000-2;break}}
+for(let k=0;k<N;k++){
+let f=field[k]-sea,m=id[k],x=u[k],y=v[k],n=fb(x*.21,y*.21,m+1),t=fb(x*.11+4,y*.14,37);
+if(f<=0){Z[k]=-Math.max(5,(4900+650*n)*(1-E(sq(f*4)))+200*cl(-f*7));continue}
+area+=wt[k];groups[m].push(k);
+let a=x+t*5,b=y+n*3,r=0,amp=.6;
+for(let j=0;j<5;j++){let q=2**j;r+=amp*sq(1-Math.abs(noise((a+n)*q*.35,b*q*.34,j+4)));amp*=.51}
+let G=(X,Y,A,B)=>E(sq((a-X)/A)+sq((b-Y)/B)),ridge=(d,s)=>E(sq(d/s))*(.21+1.2*r),cone=(d,s)=>ridge(d,s)*cl((n+.25)*2.4),F=(q)=>cl(q)*cl(q)*(3-2*cl(q)),S=Math.sin,H=0;
+switch(m){
+case 0:H=220+1120*F((13-a)/12)+2580*F((-5-a)/13)+190*n+550*r*r;
+H+=2000*ridge(a+16-.35*b+2*S(b*.25),4)+1850*ridge(b+2+2*S(a*.2),2.8)*G(5,0,20,13)+1650*ridge(a-9+3*S(b*.17),2.7)+1550*ridge(b-13-S(a*.3),2.8)*G(-13,14,15,8)+1100*ridge(b+15+2*S(a*.23),3)+950*ridge(a-24+.35*b,2.5);
+H*=1-.68*G(-4,-7,6,5)-.53*G(-17,11,8,4)-.72*G(19,5,8,8);break;
+case 1:H=220+220*t+220*r+650*G(16,3,10,17)+1250*ridge(a+20+b*.18,5)+3300*ridge(b+15-3*S(a*.17),3.3);H*=1-.78*G(3,-5,10,5)-.7*F(b/12)*F((n+.15)*3);break;
+case 2:H=160+650*G(17,3,14,17)+220*r+950*ridge(b+13+S(a*.3),4)+2900*cone(a-23-.32*b,3)*F(-b/8)+1500*ridge(a+26,6)*sq(S(b*1.4+n));H*=1-.6*G(-5,4,11,17);break;
+case 3:H=650+3600*G(-3,3,25,26)+2100*ridge(a+8+3*S(b*.2),4)+1100*r;H*=1-.45*G(-3,5,7,5)-.45*G(-14,-4,6,8)-.38*G(15,0,8,16)*sq(S(b*1.3+t));H*=.35+.65*F((b+27)/14);break;
+case 4:{let d=a-9-3*S(b*.16);H=650+380*t+350*r+560*G(-17,4,10,18)+1600*ridge(Math.abs(d)-3,2)+3400*cone(d-4,1.6);H*=1-.67*G(-4,2,10,12)-.85*E(sq(d/1.3));break}
+case 5:{let d=a+10-b*.26+2*S(b*.16);H=260+180*n+330*r+4500*ridge(d,4)+900*ridge(d-6,2)+850*G(10,1,6,22);H*=1-.56*G(2,-2,5,18);break}
+case 6:H=280+150*n+170*r+850*F((t+.02)*7)*G(-10,6,13,14)+1300*ridge(a-15+S(b*.2),3.3);H*=1-.84*G(0,-5,9,9);break;
+case 7:{let d=a+3*S(b*.21);H=170+350*r+1700*cone(d+6,3)+2200*cone(d-5,2.8)+600*ridge(d,7);break}
+case 8:{let d=a+3*S(b*.26)+b*.55;H=240+700*F((a+4)/20)+280*r+220*n+2900*ridge(d-2,3.4)+1450*cone(b-10,3)+800*G(-24,0,11,17)*sq(S(b*1.5+t))-1750*G(-10,0,9,8)-950*E(sq((d+6)/2))*G(-6,0,14,18);break}
+}
+Z[k]=(m===8?H:Math.max(10,H))*F(f/.13)
+}
+groups.forEach((g,m)=>{
+let peak=0,A=0,low=0,high=0,realPeak=-1e5,min=1e5;for(let k of g){land[k]=1;peak=Math.max(peak,Z[k]);A+=wt[k]}
+let lo=.001,hi=16,avg;
+for(let j=0;j<19;j++){let t=(hi+lo)/2,s=0;for(let k of g){let z=Z[k]<0?Z[k]:Math.max(2,L[m][7]*(Z[k]/peak)**t);s+=z*wt[k];if(j===18){Z[k]=z;min=Math.min(z,min);if(z<500)low+=wt[k];if(z>=3000)high+=wt[k];realPeak=Math.max(realPeak,z)}}
+avg=s/A;if(avg>L[m][6])lo=t;else hi=t}
+metrics.push([A/tot*SURFACE_AREA/10000,Math.round(avg),Math.round(min),100*low/A,Math.round(realPeak),100*high/A])})
+$('stats').textContent='V0.6B　R01-4B 地质与古陆（底图冻结）　/　1.2 g　·　半径 '+PLANET_RADIUS+' km　·　陆地 '+(100*area/tot).toFixed(2)+'%（'+(area/tot*SURFACE_AREA/1e8).toFixed(3)+' 亿 km²）';$('scaleinfo').textContent='全球面积 '+(SURFACE_AREA/1e8).toFixed(3)+' 亿 km² · 赤道周长 '+Math.round(2*Math.PI*PLANET_RADIUS)+' km · 纬差 1° = '+(PLANET_RADIUS*D).toFixed(2)+' km · 倾角 26°'
+}
+const land=new Uint8Array(N),metrics=[],C=$('map'),ctx=C.getContext('2d'),tex=new Uint32Array(N);
+let globe=false,mode=0,lon=0,lat=0,zoom=1,grid=false,zones=false,names=true,tect=false,pzOpt=0,isoMode=0,epochIdx=2,showOrbit=true,geoFocus=-1,m=8,path=[],pending=false,W,H,R,B;
+const stops=[[-5500,13,41,67],[-1500,27,81,111],[0,85,160,172],[1,54,122,94],[500,141,169,107],[1500,204,184,127],[3000,173,116,83],[4500,217,194,166],[6500,255,255,242]];
+const pSeeds=[[-6,28],[69,42],[-90,57],[-65,2],[-12,-34],[107,-29],[-159,-23],[44,-3],[152,-81],[153,35],[-118,10],[47,-53],[-91,-49],[15,80]];
+let manual=false,season=0,air=[],flow=[],wet=[],nx=180,ny=90;
+
+// ==================== R01-4B GEOLOGY & PALEOCONTINENTAL MODULE ====================
+const pxWan=k=>(wt[k]/tot)*SURFACE_AREA/1e4;
+const geo1=new Uint8Array(N),geo2=new Uint8Array(N),paleoGrid=new Uint8Array(N);
+let pz1Stats=null,pz2Stats=null,yzComps=[];
+const GCOL={
+  1:[204,124,72],2:[214,136,68],3:[188,118,86],
+  4:[112,166,108],5:[92,150,122],6:[150,166,94],7:[130,148,86],
+  81:[250,218,98],82:[46,166,182],
+  91:[188,116,192],92:[188,116,192],
+  101:[222,154,96],102:[222,154,96],
+  111:[120,170,212],112:[120,170,212],
+  12:[158,130,196],13:[122,142,202],14:[204,110,104],15:[186,108,142],16:[226,122,154],
+  20:[142,135,123],21:[163,172,148],22:[218,92,72]
+};
+const GMETA={
+  0:['大洋地壳','大洋'],
+  1:['01 神州主体克拉通','大'],2:['02 炎洲西部古地盾','大'],3:['03 溟洲东部古地盾','大'],
+  4:['04 苍洲北陆核','中'],5:['05 苍洲南陆核','中'],6:['06 昆洲西北陆核','中'],7:['07 昆洲东南陆核','中'],
+  81:['08 蓬舟·出露古老残岛','中'],82:['08 蓬舟·沉没减薄大陆壳','中'],
+  91:['09A 裂片·神州东北','小'],92:['09B 裂片·溟洲西岸','小'],
+  101:['10A 裂片·炎洲东南','小'],102:['10B 裂片·幽洲北缘','小'],
+  111:['11A 裂片·长洲东高地','小'],112:['11B 裂片·玄洲南部','小'],
+  12:['12 幽洲桌山古陆核','小'],13:['13 玄洲主体古陆核','小'],14:['14 神州中岳卷入陆核','小'],
+  15:['15 长洲西造山带核心核','小'],16:['16 苍洲南缘解体残片','小'],
+  20:['后世造山与活动增生带','增生壳'],21:['大陆沉积盆地与稳定盖层','盖层'],22:['瀛洲年轻火山岛弧带','年轻岛弧']
+};
+const CRATON_LABELS=[
+  ['01',3.5,31.0,'#ffe3b3'],['02',-24.7,-33.8,'#ffe3b3'],['03',-149.7,-73.5,'#ffe3b3'],
+  ['04',71.5,51.5,'#d4f5cf'],['05',68.9,37.2,'#d4f5cf'],['06',-72.8,5.6,'#e4f2b8'],['07',-59.3,-0.1,'#e4f2b8'],
+  ['09A',25.5,37.3,'#f5c8f7'],['09B',87.2,-65.4,'#f5c8f7'],
+  ['10A',9.4,-39.3,'#ffd8b3'],['10B',-157.3,-5.5,'#ffd8b3'],
+  ['11A',115.6,-24.5,'#c7e4ff'],['11B',-82.9,45.5,'#c7e4ff'],
+  ['12',-168.4,-18.1,'#e2d4f8'],['13',-107.5,57.8,'#d0dafb'],['14',-0.8,24.7,'#ffc9c6'],
+  ['15',93.5,-26.6,'#f7c6dc'],['16',73.6,26.8,'#ffd0df']
+];
+const STRUCTURES=[
+  {t:'suture',n:'中岳缝合带(01×14)',pts:[[-18,23.5],[-10,25],[-2,24.5],[6,25.5],[14,24.8]]},
+  {t:'orogen',n:'神州西缘挤压带',pts:[[-24,38],[-21,30],[-19,21],[-17,13]]},
+  {t:'buried',n:'苍洲隐伏接缝(04×05)',pts:[[52,43],[63,44],[74,44.5],[85,43.5]]},
+  {t:'orogen',n:'苍洲南褶皱带(含16)',pts:[[54,28],[65,26.5],[76,27],[87,29]]},
+  {t:'suture',n:'昆洲高原缝合带(06×07)',pts:[[-73,16],[-69,7],[-66,0],[-63,-8],[-60,-16]]},
+  {t:'orogen',n:'长洲西岸造山带(含15)',pts:[[91,-8],[93,-18],[95,-27],[97,-37],[99,-46]]},
+  {t:'orogen',n:'溟洲横贯山系界',pts:[[108,-73],[135,-79],[168,-82],[-155,-77]]},
+  {t:'rift',n:'炎洲东大裂谷',pts:[[-4,-18],[-2,-26],[0,-34],[2,-42],[4,-49]]},
+  {t:'rift',n:'溟洲冰下断陷槽',pts:[[88,-72],[110,-77],[132,-82],[150,-85]]},
+  {t:'rift',n:'蓬舟北减薄裂谷槽',pts:[[36,-15.5],[43,-18.2],[50,-19.5],[57,-21]]},
+  {t:'arc',n:'瀛洲西年轻火山弧',pts:[[38.5,7],[39.5,0],[40.5,-7],[42,-13]]},
+  {t:'arc',n:'瀛洲东年轻火山弧',pts:[[49,8],[50.2,1],[51,-6],[52.2,-13]]},
+  {t:'arc',n:'玄洲东南火山群',pts:[[-77,51],[-74,47],[-71,43]]}
+];
+const CLUES_PZ1=[
+  ['09A 隧道黑岩脉',25.5,37.3,'#f7b8ff'],['09B 冰退黑岩脉',87.2,-65.4,'#f7b8ff'],
+  ['08西残岛#07古岩脉',40.85,-17.29,'#fff07c'],['08东残岛#12古岩脉',54.83,-23.81,'#fff07c'],
+  ['10A 古沉积层',9.4,-39.3,'#ffd099'],['10B 古沉积层',-157.3,-5.5,'#ffd099'],
+  ['11A 东古高地',115.6,-24.5,'#b8e1ff'],['11B 火山覆基底',-82.9,45.5,'#b8e1ff']
+];
+const CLUES_PZ2=[
+  ['09A 隧道黑岩脉',25.5,37.3,'#f7b8ff'],['09B 冰退黑岩脉',87.2,-65.4,'#f7b8ff'],
+  ['08北远岛#06古岩脉',60.52,9.42,'#fff07c'],['08南远岛#12古岩脉',54.83,-23.81,'#fff07c'],
+  ['10A 古沉积层',9.4,-39.3,'#ffd099'],['10B 古沉积层',-157.3,-5.5,'#ffd099'],
+  ['11A 东古高地',115.6,-24.5,'#b8e1ff'],['11B 火山覆基底',-82.9,45.5,'#b8e1ff']
+];
+
+const EPOCHS=[
+  {ma:1900,short:'19亿 元陆',title:'19 亿年前 · 元陆聚合',desc:'第一轮超大陆「元陆」聚合：01、02、03 构成主体，09 横跨 01 与 03 之间（末期被三条平行黑色岩脉斜切，约 15 亿年前裂解）。08 蓬舟随 02 外缘停泊。',pz:'随 02 外缘停泊 (-14°_M, 8°S)',note:'外围中小型陆核分处远洋独立演化。'},
+  {ma:1200,short:'12亿 出海',title:'12 亿年前 · 蓬舟赤道出海',desc:'08 蓬舟在深幔参考系原点（0°_M, 0°）脱离 02 外缘出海，开启倾角 60°、历时 9.5 亿年的倾斜大圆远行（每 250 Myr 航程 12,009.1 km，均速 4.804 cm/地球年）。',pz:'赤道零经线启航 (0°_M, 0°)',note:'以出发点定义深部地幔参考系零经线 λ_M = 0°。'},
+  {ma:1000,short:'10亿 重峦陆',title:'10 亿年前 · 重峦陆与陆架净空',desc:'第二轮超大陆「重峦陆」聚合最盛。实验分支将 15 号陆核自 (-42°_M,10°S) 微收至 (-33°_M,8°N)，使全部 18 块陆核的实际陆架外缘均 ≤ 64.57°（严格在 65° 净空圈内，中心线净空 ≥ 3,393 km，扣 PZ-1 等效半径 797.9 km 后 ≥ 2,595 km）。',pz:'北高纬外洋巡航 (57.0°E_M, 55.5°N)',note:'此时距最近陆架(04)瞬时距离 6,140 km；原 V06B 中 15 号陆架曾越至 67.03°。'},
+  {ma:950,short:'9.5亿 北极点',title:'9.5 亿年前 · 蓬舟北纬 60° 极点',desc:'补齐候选航道等间隔节点：08 蓬舟抵达北半球航线最北端 (90°E_M, 60°N)，完成第一段 12,009.1 km 大圆航行（均速 4.804 cm/地球年）。重峦陆已开始微弱松动，改按「动态瞬时边缘净距」核验。',pz:'北半球极值 (90.0°E_M, 60.0°N)',note:'距最近陆架(04)中心距离 7,203 km，扣 PZ-1 等效半径后净距 6,405 km。'},
+  {ma:700,short:'7亿 越赤道',title:'7 亿年前 · 蓬舟对跖越赤道',desc:'补齐候选航道等间隔节点：08 蓬舟抵达 (180°_M, 0°) 越过赤道，完成第二段 12,009.1 km（均速 4.804 cm/地球年）。此时重峦陆沿裂谷解体（10、11 被切开），15 号虽插值穿过静态极距圈，但位于对侧半球，动态瞬时海道仍极其宽阔。',pz:'赤道对跖点 (180.0°_M, 0.0°)',note:'距最近陆架(12)中心距离 3,200 km，扣 PZ-1 等效半径后净距 2,402 km。'},
+  {ma:450,short:'4.5亿 转向',title:'4.5 亿年前 · 南极高纬转向',desc:'08 蓬舟抵达南半球最南端 (90°W_M, 60°S)，完成第三段 12,009.1 km（均速 4.804 cm/地球年），随后转向东北折返太初陆。06 与 07 之间狭海开始收口。',pz:'南纬60°极值转向 (90.0°W_M, 60.0°S)',note:'16 号小陆核在多次碰撞中破碎重熔，仅余零星岩片。'},
+  {ma:250,short:'2.5亿 太初陆',title:'2.5 亿年前 · 太初陆与回澜海',desc:'第三轮超大陆「太初陆」拼合：西北留镜湖，东留回澜海。归航的 08 蓬舟从南侧靠上回澜海湾口南岬（末段 11,020.6 km，均速 5.510 cm/地球年），北侧留出开阔海道。',pz:'靠泊回澜海湾口南岬 (6°E_M, 12°S)',note:'约 1.8 亿年前起裂解，至 8000 万年前 08 约 95% 减薄沉降入海。'},
+  {ma:0,short:'现代深幔系',title:'现代归位对照（λ_geo = λ_M + 35°）',desc:'太初陆裂解后各陆块漂移至现代九洲位置，08 化作瀛洲南—东南外缘减薄陆壳与 10.23 万 km² 古老残岛。',pz:'现代瀛洲外缘 (11.8°E_M / 46.8°E, 20.8°S)',note:'切至「陆核与构造」可对比原版与容量补偿 PZ-1-Iso。'}
+];
+const DLON=35;
+const PALEO_META=[
+  ['01',1,10.2],['02',2,10.0],['03',3,10.0],
+  ['04',4,6.7],['05',5,6.1],['06',6,6.4],['07',7,6.2],['08',81,5.2],
+  ['09A',91,3.3],['09B',92,3.4],['10A',101,3.4],['10B',102,3.4],['11A',111,3.5],['11B',112,3.0],
+  ['12',12,4.5],['13',13,4.4],['14',14,3.9],['15',15,3.8],['16',16,2.8]
+];
+const TRACKS_6={
+  '01':[[-45,18],[-55,24],[-68,28],[-42,24],[-26,22],[-31.5,31.0]],
+  '02':[[-28,-4],[-16,-2],[-52,4],[-38,-14],[-25,-16],[-59.7,-33.8]],
+  '03':[[-68,-2],[-95,-12],[-112,12],[-118,-36],[-58,-42],[175.3,-73.5]],
+  '04':[[15,42],[-25,48],[-48,50],[-12,46],[4,38],[36.5,51.5]],
+  '05':[[32,26],[-12,34],[-44,39],[-10,35],[6,27],[33.9,37.2]],
+  '06':[[-125,28],[-122,32],[-114,36],[-92,18],[-74,10],[-107.8,5.6]],
+  '07':[[-142,12],[-134,18],[-120,22],[-86,12],[-66,5],[-94.3,-0.1]],
+  '08':[[-14,-8],[0,0],[57.0,55.5],[-90,-60],[6,-12],[11.8,-20.8]],
+  '09A':[[-56,8],[-48,28],[-60,35],[-30,32],[-12,30],[-9.5,37.3]],
+  '09B':[[-58,6],[-86,-6],[-104,16],[-108,-30],[-46,-38],[52.2,-65.4]],
+  '10A':[[-10,-24],[-35,-14],[-62,-4],[-34,-22],[-16,-24],[-25.6,-39.3]],
+  '10B':[[-12,-26],[-37,-16],[-64,-6],[-128,-18],[-135,-16],[167.7,-5.5]],
+  '11A':[[-95,52],[-88,48],[-82,46],[-15,-12],[6,-19],[80.6,-24.5]],
+  '11B':[[-97,53],[-90,49],[-84,47],[-88,44],[-74,42],[-117.9,45.5]],
+  '12':[[145,-18],[-152,-12],[-138,8],[-158,-20],[-152,-22],[156.6,-18.1]],
+  '13':[[-115,58],[-106,56],[-96,55],[-98,52],[-84,50],[-142.5,57.8]],
+  '14':[[-82,24],[-72,25],[-76,26],[-46,21],[-30,18],[-35.8,24.7]],
+  '15':[[75,-28],[42,-24],[-33,8],[8,-22],[18,-23],[58.5,-26.6]],
+  '16':[[-30,32],[-40,34],[-56,36],[-20,30],[2,22],[38.6,26.8]]
+};
+function slerpLL(p1,p2,t){let a=V(...p1),b=V(...p2),om=Math.acos(cl(dot(a,b),-1,1));if(om<1e-6)return p1;let s=Math.sin(om),c1=Math.sin((1-t)*om)/s,c2=Math.sin(t*om)/s;return ll([0,1,2].map(j=>a[j]*c1+b[j]*c2))}
+const TRACKS=Object.fromEntries(Object.entries(TRACKS_6).map(([cid,t])=>[cid,[t[0],t[1],t[2],cid==='08'?[90,60]:slerpLL(t[2],t[3],50/550),cid==='08'?[180,0]:slerpLL(t[2],t[3],300/550),t[3],t[4],t[5]]]));
+
+function initGeology(){
+  const yzComp=new Int16Array(N),vis=new Uint8Array(N);
+  for(let k=0;k<N;k++){
+    if(!land[k]||id[k]!==7||vis[k])continue;
+    let q=[k];vis[k]=1;let aSum=0,pixels=[],lonS=0,latS=0,wS=0,zMax=-1e9;
+    while(q.length){
+      let c=q.pop();pixels.push(c);aSum+=pxWan(c);wS+=wt[c];
+      let l=(c%w+.5)/3-180,b=90-(Math.floor(c/w)+.5)/3;lonS+=l*wt[c];latS+=b*wt[c];if(Z[c]>zMax)zMax=Z[c];
+      let y=Math.floor(c/w),x=c%w;
+      for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let ny=y+dy,nx=(x+dx+w)%w;if(ny>=0&&ny<h){let nk=ny*w+nx;if(land[nk]&&id[nk]===7&&!vis[nk]){vis[nk]=1;q.push(nk)}}}
+    }
+    yzComps.push({pixels,area:aSum,lon:lonS/wS,lat:latS/wS,zMax});
+  }
+  yzComps.sort((a,b)=>b.area-a.area);
+  yzComps.forEach((c,i)=>{c.rank=i+1;for(let k of c.pixels)yzComp[k]=i+1});
+  const distMain=new Float32Array(N).fill(99);
+  {let q=[],hd=0;for(let k=0;k<N;k++)if(land[k]&&(id[k]!==7||yzComp[k]<=3)){distMain[k]=0;q.push(k)}
+   while(hd<q.length){let c=q[hd++];if(distMain[c]>=10)continue;let y=Math.floor(c/w),x=c%w;
+     for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let ny=y+dy,nx=(x+dx+w)%w;if(ny>=0&&ny<h&&distMain[ny*w+nx]>distMain[c]+1){distMain[ny*w+nx]=distMain[c]+1;q.push(ny*w+nx)}}}}
+  function buildPZ(ids,scoreFn){
+    const mask=new Uint8Array(N);let expW=0;
+    for(let k=0;k<N;k++)if(land[k]&&id[k]===7&&ids.has(yzComp[k])){mask[k]=1;expW+=pxWan(k)}
+    const heap=[];
+    const push=(val,k)=>{heap.push([val,k]);let i=heap.length-1;while(i>0){let p=(i-1)>>1;if(heap[p][0]>=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+    const pop=()=>{let top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;while(1){let l=2*i+1,r=2*i+2,mc=i;if(l<heap.length&&heap[l][0]>heap[mc][0])mc=l;if(r<heap.length&&heap[r][0]>heap[mc][0])mc=r;if(mc===i)break;[heap[i],heap[mc]]=[heap[mc],heap[i]];i=mc}}return top};
+    const firstId=[...ids][0],best=new Float64Array(N).fill(-1e12),prev=new Int32Array(N).fill(-1);
+    for(let k of yzComps[firstId-1].pixels){best[k]=0;push(0,k)}
+    while(heap.length){let [d,c]=pop();if(d<best[c])continue;let y=Math.floor(c/w),x=c%w;
+      for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let ny=y+dy,nx=(x+dx+w)%w;if(ny<0||ny>=h)continue;let nk=ny*w+nx;if(land[nk]&&!ids.has(yzComp[nk]))continue;let sc=land[nk]?0:scoreFn(nk);if(sc<=-1e8)continue;let nd=d+(sc-4000)*.01;if(nd>best[nk]){best[nk]=nd;prev[nk]=c;push(nd,nk)}}}
+    let subW=0;for(let rid of ids){let cur=yzComps[rid-1].pixels[0];while(cur>=0){if(!land[cur]&&!mask[cur]){mask[cur]=2;subW+=pxWan(cur)}cur=prev[cur]}}
+    const seen=new Uint8Array(N);heap.length=0;for(let k=0;k<N;k++)if(mask[k])seen[k]=1;
+    for(let k=0;k<N;k++)if(mask[k]){let y=Math.floor(k/w),x=k%w;for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let ny=y+dy,nx=(x+dx+w)%w;if(ny>=0&&ny<h){let nk=ny*w+nx;if(!seen[nk]&&!land[nk]){seen[nk]=1;let sc=scoreFn(nk);if(sc>-1e8)push(sc,nk)}}}}
+    while(heap.length&&subW<200-expW){let [,c]=pop();if(mask[c])continue;mask[c]=2;subW+=pxWan(c);let y=Math.floor(c/w),x=c%w;for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let ny=y+dy,nx=(x+dx+w)%w;if(ny>=0&&ny<h){let nk=ny*w+nx;if(!seen[nk]&&!land[nk]){seen[nk]=1;let sc=scoreFn(nk);if(sc>-1e8)push(sc,nk)}}}}
+    let eW=0,sW=0,zS=0,b28=0;for(let k=0;k<N;k++){if(mask[k]===1)eW+=pxWan(k);if(mask[k]===2){let a=pxWan(k);sW+=a;zS+=Z[k]*a;if(Z[k]>=-2800)b28+=a}}
+    return {mask,expW:eW,subW:sW,totW:eW+sW,meanZ:Math.round(zS/sW),pct28:(100*b28/sW).toFixed(1)};
+  }
+  const p1=buildPZ(new Set([7,12,20,23,35,37,38,39,40]),k=>{let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3;if(l<34||l>58.5||b<-29||b>-12||(b>-18.5&&distMain[k]<2)||(l>43&&l<53&&b>-17.5))return -1e9;return Z[k]-65*Math.hypot((l-45.5)/3.2,(b+22)/1.8)});
+  const p2=buildPZ(new Set([6,12,16,21,31,34]),k=>{let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3;if(l<51||l>67||b<-27||b>12.5||distMain[k]<2)return -1e9;let d=u[k]+3*Math.sin(v[k]*.21);if(d<8.5&&b>-20)return -1e9;return Z[k]-95*Math.abs(l-(55.5+6.5*Math.cos((b+5)*D*2.3)))});
+  pz1Stats=p1;pz2Stats=p2;
+  for(let k=0;k<N;k++){
+    let base=0;
+    if(land[k]){
+      let c=id[k],ux=u[k],vy=v[k],gn=fb(ux*.14+c*3.1,vy*.14-c*1.7,19,3)*2.6;ux+=gn;vy-=gn*.8;
+      if(c===0)base=Math.hypot((ux-23.5)/5.2,(vy-15)/3.8)<1?91:Math.hypot((ux-3)/10,(vy+2.2)/2.2)<1?14:Math.hypot((ux-6.5)/17.2,(vy-3.5)/12)<1?1:(Z[k]>1800?20:21);
+      else if(c===1)base=(vy<-13&&Math.abs(ux-4)<10.5&&Math.sin(ux*.85+gn)>.52)?16:Math.hypot((ux-1)/12,(vy-8.5)/5.8)<1?4:Math.hypot((ux+2)/11.8,(vy+5.5)/5.4)<1?5:(Z[k]>1100?20:21);
+      else if(c===2)base=Math.hypot((ux-6.5)/5,(vy+11.8)/2.3)<1?112:Math.hypot((ux+9)/6.6,(vy-2)/4.1)<1?13:(Z[k]>900?20:21);
+      else if(c===3)base=Math.hypot((ux+6.5)/7.4,(vy-3.5)/9)<1?6:Math.hypot((ux-6.5)/7.3,(vy+1.5)/8.8)<1?7:(Z[k]>2200?20:21);
+      else if(c===4)base=Math.hypot((ux-16.5)/5.2,(vy+7.5)/3.8)<1?101:Math.hypot((ux+12.2)/13.2,(vy-.5)/14.6)<1?2:(Z[k]>1300?20:21);
+      else if(c===5){let ds=u[k]+10-v[k]*.26;base=(Math.abs(ds)<1.8&&Math.abs(vy+1)<9.5)?15:Math.hypot((ux-9.5)/3,(vy-1)/4.6)<1?111:(Z[k]>1400?20:21)}
+      else if(c===6)base=Math.hypot((ux-1.5)/6,(vy-16.5)/2.9)<1?102:Math.hypot((ux+8.5)/6.6,(vy-3.5)/5.8)<1?12:(Z[k]>850?20:21);
+      else if(c===7)base=22;
+      else if(c===8)base=(Math.hypot((ux+21)/5.6,(vy-2)/3.8)<1&&Z[k]>0)?92:(ux>-.5&&Z[k]>150&&Math.hypot((ux-13.5)/17,vy/11.2)<1)?3:(Z[k]>1200?20:21);
+    }
+    geo1[k]=p1.mask[k]===1?81:p1.mask[k]===2?82:base;
+    geo2[k]=p2.mask[k]===1?81:p2.mask[k]===2?82:base;
+  }
+}
+
+let Z_orig=null,Z_noComp=null,Z_comp=null,floodMask=null,isoStats={};
+function initIsoExperiment(){
+  Z_orig=new Float32Array(Z);Z_noComp=new Float32Array(Z);Z_comp=new Float32Array(Z);floodMask=new Uint8Array(N);
+  let ocA=0,ocV=0,pPx=0,pA=0,dV=0,dzS=0,dPx=0,dA=0;
+  for(let k=0;k<N;k++){
+    let a=(wt[k]/tot)*SURFACE_AREA;
+    if(!land[k]){
+      ocA+=a;ocV+=(-Z_orig[k]/1000)*a;
+      if(pz1Stats.mask[k]===2&&Z_orig[k]<-2400){
+        let tz=-1850+(Z_orig[k]+2400)*.22,dz=tz-Z_orig[k];
+        pPx++;pA+=a;dV+=(dz/1000)*a;dzS+=dz*a;Z_noComp[k]=tz;Z_comp[k]=tz;
+      }
+      if(pz1Stats.mask[k]===0&&Z_orig[k]<-3800){dPx++;dA+=a}
+    }
+  }
+  let slr=(dV/ocA)*1000,deepen=(dV/dA)*1000,ocVcomp=0;
+  for(let k=0;k<N;k++){
+    if(!land[k]){if(pz1Stats.mask[k]===0&&Z_orig[k]<-3800)Z_comp[k]-=deepen;ocVcomp+=(-Z_comp[k]/1000)*((wt[k]/tot)*SURFACE_AREA)}
+  }
+  // BFS ocean-connected flood mask for Z in [0, slr)
+  let vis=new Uint8Array(N),q=[],hd=0,cPx=0;
+  for(let k=0;k<N;k++)if(!land[k]){vis[k]=1;q.push(k)}
+  while(hd<q.length){let c=q[hd++],y=Math.floor(c/w),x=c%w;for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){let ny=y+dy,nx=(x+dx+w)%w;if(ny>=0&&ny<h){let nk=ny*w+nx;if(!vis[nk]&&land[nk]&&Z_orig[nk]>=0&&Z_orig[nk]<slr){vis[nk]=1;floodMask[nk]=1;cPx++;q.push(nk)}}}}
+  isoStats={patchPx:pPx,patchWan:pA/1e4,meanDz:dzS/pA,dispWanKm3:dV/1e4,slr,connPx:cPx,deepPx:dPx,deepWan:dA/1e4,deepen,resKm3:ocVcomp-ocV};
+}
+function applyIsoMode(md){
+  isoMode=md;
+  if(!Z_orig)return;
+  Z.set(md===0?Z_orig:md===1?Z_noComp:Z_comp);
+  $('stats').textContent=(md===0?'V0.6B-Iso [冻结原版]':md===1?'V0.6B-Iso [无补偿+2.69m预警]':'V0.6B-Iso [容量补偿·守恒]')+'　/　1.2 g　·　半径 '+PLANET_RADIUS+' km　·　'+
+    (md===0?'海水均深 3,865 m':md===1?'排开 122.63 万 km³ · 连通漫水 '+isoStats.connPx+' 像元':'深海加深 '+isoStats.deepen.toFixed(2)+' m · 容积残余 '+isoStats.resKm3.toFixed(1)+' km³');
+}
+function buildPaleoRaster(){
+  paleoGrid.fill(0);
+  const centers=PALEO_META.map(([cid,code,rad],idx)=>{
+    const [lm,phi]=TRACKS[cid][epochIdx],vc=V(lm,phi);
+    const e=[-Math.sin(lm*D),Math.cos(lm*D),0],n=[-Math.cos(lm*D)*Math.sin(phi*D),-Math.sin(lm*D)*Math.sin(phi*D),Math.cos(phi*D)];
+    return {cid,code,rad,vc,e,n,seed:idx*7.3+1.9,cosMax:Math.cos((rad*1.75+5)*D)};
+  });
+  for(let k=0;k<N;k++){
+    let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3,p=V(l,b),bestCode=0,bestScore=99,shelf=false;
+    for(let i=0;i<centers.length;i++){
+      const c=centers[i],d=dot(p,c.vc);if(d<c.cosMax)continue;
+      let x=Math.atan2(dot(c.e,p),d)/D,y=Math.atan2(dot(c.n,p),d)/D;
+      let ang=idxAngle(x,y),wob=1+.22*Math.sin(ang*3+c.seed)+.14*Math.cos(ang*5-c.seed*1.4);
+      let rNorm=Math.hypot(x/(c.rad*1.18),y/(c.rad*.88))/wob;
+      if(rNorm<1&&rNorm<bestScore){bestScore=rNorm;bestCode=c.code}
+      else if(rNorm<1.48&&c.code!==81)shelf=true;
+    }
+    paleoGrid[k]=bestCode||(shelf?250:0);
+  }
+}
+function idxAngle(x,y){return Math.atan2(y,x)}
+// ==================== END R01-4B MODULE ====================
+
+function wind(l,b){
+let d=b-2.1*Math.sin(l*D*4)-1.3*Math.cos(l*D*7)-season*(6+2*Math.sin((l+30)*D*3)),a=Math.abs(d),s=Math.sign(d),f=Math.sin(a*Math.PI/30),x=-f*(a>30&&a<60?1.35:1),y=-s*f*.46;
+for(let [,i,j,r] of L){let dx=wrap(i-l)*Math.cos(b*D),dy=j-b,k=season*Math.tanh(j/18)*.024*E((dx*dx+dy*dy)/sq(r*.92));x+=dx*k;y+=dy*k}
+let z=Z[idx([l,b])],w=z>0?1/(1+z/3000):1;return [x*w,y*w]}
+function climate(){
+let p=new Float64Array(nx*ny),src=p.slice();
+for(let i=0;i<p.length;i++){let l=i%nx*2-179,b=89-2*Math.floor(i/nx);wet[i]=!land[idx([l,b])];air[i]=wind(l,b);src[i]=-(wind(l,b+2)[0]-wind(l,b-2)[0])}
+for(let t=0;t<250;t++)for(let i=nx;i<p.length-nx;i++)if(wet[i]){let j=i%nx;p[i]=(p[i-nx]+p[i+nx]+1.14*p[j===179?i-179:i+1]+.86*p[j?i-1:i+179]+src[i])/4}
+for(let i=nx;i<p.length-nx;i++){let j=i%nx;flow[i]=[p[i-nx]-p[i+nx],p[j?i-1:i+179]-p[j===179?i-179:i+1]]}}
+function cell(l,b){return cl(Math.floor((90-b)/2),0,89)*nx+Math.floor((wrap(l)+180)/2)%nx}
+function quiet(l,b){let d=Math.abs(b-2.1*Math.sin(l*D*4)-1.3*Math.cos(l*D*7)-season*(6+2*Math.sin((l+30)*D*3)));return d<10?1:Math.abs(d-30)<9?2:0}
+function arrows(){
+ctx.save();ctx.lineWidth=1.5;let sea=mode===4,step=sea?33:41;
+for(let y=18;y<H;y+=step)for(let x=18;x<W;x+=step){
+let pt=inv(x,y);if(!pt)continue;let [l,b]=pt,i=cell(l,b),v=sea?flow[i]:air[i];if(!v||Math.abs(b)>85||sea&&(!wet[i]||land[idx(pt)]))continue;
+let [a,c]=v,t=Math.hypot(a,c);if(t<(sea?.18:.16))continue;
+let q=xy(l+a*.1/Math.cos(b*D),b+c*.1);if(!q||Math.abs(q[0]-x)>R*.4)continue;
+let ang=Math.atan2(q[1]-y,q[0]-x),r=5+Math.min(8,t*(sea?2:6));
+if(sea&&[-1,-.5,.5,1].some(d=>{let e=inv(x+r*d*Math.cos(ang),y+r*d*Math.sin(ang));return !e||land[idx(e)]}))continue;
+ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle=sea?(Math.abs(c)<t*.23?'#faf8dc':c*b>0?'#ff9770':'#67e7ff'):'#fffae4';ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(r,0);ctx.lineTo(r-5,-3);ctx.moveTo(r,0);ctx.lineTo(r-5,3);ctx.stroke();ctx.restore()}
+ctx.restore()}
+function update(){
+climate();paint();sync();draw()}
+function paint(){
+if(mode===6)buildPaleoRaster();
+const gArr=pzOpt?geo2:geo1;
+for(let k=0;k<N;k++){
+if(mode===6){
+  let code=paleoGrid[k],gx=k%w,gy=Math.floor(k/w),p=gx?k-1:k+w-1,q=k<w?k:k-w;
+  let col=code===0?[14,42,66]:code===250?[28,78,108]:GCOL[code]||[180,170,150];
+  if(code>0&&code<250&&(paleoGrid[p]!==code||paleoGrid[q]!==code))col=code===81?[255,248,185]:[242,226,192];
+  else if(code===250&&(gx+gy)%5===0)col=[38,96,128];
+  tex[k]=0xff000000|col[2]<<16|col[1]<<8|col[0];continue;
+}
+let z=Z[k],j=1;while(j<stops.length-1&&z>stops[j][0])j++;let a=stops[j-1],b=stops[j],t=cl((z-a[0])/(b[0]-a[0])),p=k%w?k-1:k+w-1,q=k<w?k:k-w,s=cl(1+(Z[p]+Z[q]-2*z)/3400,.55,1.4);
+let col=land[k]&&z<0?[142,140,207]:[1,2,3].map(i=>a[i]+t*(b[i]-a[i]));
+if(mode===1&&land[k])col=[175,179,174];
+if(mode===2){col=[0,2,4].map(i=>130+65*Math.sin(pl[k]*2.4+i));s=land[k]?1:.52;if(pl[k]!=pl[p]||pl[k]!=pl[q]){col=[255,224,160];s=1}}
+if(mode===3||mode===4){
+let l=(k%w+.5)/3-180,b=90-(Math.floor(k/w)+.5)/3;
+if(land[k])col=col.map((x,j)=>x*.51+[23,36,42][j]);
+else if(mode===3){let q=quiet(l,b);if(q&&Math.hypot(...air[cell(l,b)])<.42)col=q===1?[25,137,145]:[155,107,60]}
+}
+if(mode===5){
+  let g=gArr[k],gx=k%w,gy=Math.floor(k/w);
+  if(g===0){
+    col=col.map(x=>x*.66);
+    if((pl[k]!==pl[p]||pl[k]!==pl[q])&&(gx+gy)%2===0){col=[198,176,120];s=1}
+  }else if(g===82){
+    let isCob=gArr[p]===0||gArr[q]===0||gArr[gx===w-1?k-w+1:k+1]===0||gArr[k>=N-w?k:k+w]===0;
+    col=isCob?[135,248,255]:((gx+gy)%4===0?[68,194,210]:[36,138,156]);s=isCob?1:cl(s,.82,1.15);
+  }else if(g===81){
+    col=[252,218,88];s=1.05;
+  }else{
+    col=(GCOL[g]||col).slice();
+    if(gArr[p]!==g||gArr[q]!==g)col=col.map(x=>cl(x*1.26,0,255));
+  }
+}
+if(isoMode===1&&floodMask&&floodMask[k]&&mode!==6){col=[255,64,192];s=1.05}
+let [r,g,h]=col.map(x=>cl(Math.round(x*s),0,255));tex[k]=0xff000000|h<<16|g<<8|r}
+$('legend').style.background=[
+  'linear-gradient(90deg,#367a5e,#8da96b,#ccb87f,#ad7453,#d9c2a6,white)',
+  'linear-gradient(90deg,#606662,#eee)',
+  'linear-gradient(90deg,#557183,#ffe0a0)',
+  'linear-gradient(90deg,#198991 50%,#9b6b3c 50%)',
+  'linear-gradient(90deg,#ff9770,#faf8dc,#67e7ff)',
+  'linear-gradient(90deg,#cc7c48 18%,#6ea36a 36%,#bc74be 54%,#a3ac94 70%,#da5d48 84%,#2ea6b6 93%,#fada62 100%)',
+  'linear-gradient(90deg,#0e2a42 20%,#1c4e6c 42%,#cc7c48 64%,#6ea36a 82%,#fada62 100%)'
+][mode];
+$('ticks').textContent=[
+  '陆高 0 / 500 / 1500 / 3000 / 4500 / 6500 m　紫色为冰下负地形',
+  '西北光照 · 明暗表示坡向',
+  '色块为 14 个程序板块分区（P00–P13）· 金线为边界（非古老陆核）',
+  '青绿 · 赤道弱风　赭金 · 副热带弱风。箭头指向风吹去的方向，越长越强。',
+  '橙 · 向极　白 · 近东西向　蓝 · 向赤道。颜色表示流向，未模拟水温。',
+  '赭金:三大陆核(01–03) · 青绿:五中(04–07) · 紫/橙/蓝:八小(09–16,同色为共轭裂片) · 灰褐/灰绿:造山与盆地增生壳 · 珊瑚红:瀛洲火山弧 · 青斜纹+亮金:08蓬舟沉没陆壳与残岛',
+  '古陆块按原始克拉通量级示意（深幔参考系，12亿年前蓬舟赤道出发点为 0°_M）· 浅蓝为陆表浅海/陆架缘 · 古地磁仅约束古纬度，古经度为运动学候选'
+][mode]}
+function ll(p){return [Math.atan2(p[1],p[0])/D,Math.asin(cl(p[2],-1,1))/D]}
+function inv(x,y){x=(x-W/2)/R;y=(H/2-y)/R;if(!globe)return Math.abs(y+lat*D)>Math.PI/2?null:[wrap(lon+x/D),lat+y/D];let d=1-x*x-y*y;if(d<0)return null;return ll(B[0].map((v,i)=>v*Math.sqrt(d)+B[1][i]*x+B[2][i]*y))}
+function xy(l,b){let p=V(l,b);if(globe&&dot(p,B[0])<0)return null;return [W/2+R*(globe?dot(p,B[1]):wrap(l-lon)*D),H/2-R*(globe?dot(p,B[2]):(b-lat)*D)]}
+function idx([l,b]){return cl(Math.floor((90-b)*3),0,h-1)*w+Math.floor((wrap(l)+180)*3)%w}
+
+function sampleArc(p1,p2,steps=48){
+  let a=V(...p1),b=V(...p2),ang=Math.acos(cl(dot(a,b),-1,1));
+  if(ang<1e-5)return [p1];
+  let t=b.map((v,i)=>v-dot(a,b)*a[i]),nm=Math.hypot(...t)||1;t=t.map(v=>v/nm);
+  return Array.from({length:steps+1},(_,i)=>{let s=ang*i/steps;return ll(a.map((v,j)=>v*Math.cos(s)+t[j]*Math.sin(s)))});
+}
+function samplePoly(pts){let out=[];for(let i=0;i<pts.length-1;i++)out.push(...sampleArc(pts[i],pts[i+1],24));return out}
+
+function drawGeologyVectors(line,label){
+  ctx.save();
+  if(mode===5&&names){
+    CRATON_LABELS.forEach(([cid,l,b,col])=>label([l,b],cid,col,'bold 12px monospace'));
+    let pzc=pzOpt?[60.5,-6.5]:[46.8,-25.8];
+    label(pzc,pzOpt?'08 蓬舟(PZ-2)':'08 蓬舟(PZ-1)','#fff28a','bold 13px sans-serif');
+  }
+  if(mode===2&&names){
+    pSeeds.forEach(([l,b],i)=>label([l,b],'P'+String(i).padStart(2,'0'),'#ffe7a8','bold 12px monospace'));
+  }
+  if(tect&&mode!==6){
+    for(let s of STRUCTURES){
+      ctx.lineWidth=s.t==='arc'?2.2:2.0;
+      ctx.setLineDash(s.t==='rift'?[6,4]:s.t==='buried'?[3,4]:s.t==='arc'?[2,3]:[]);
+      let col=s.t==='suture'?'#ff7ad9':s.t==='orogen'?'#ffb36b':s.t==='buried'?'#d8b4e8':s.t==='rift'?'#5ef2ff':'#ff6652';
+      line(samplePoly(s.pts),col);
+    }
+    ctx.setLineDash([]);
+    const clues=pzOpt?CLUES_PZ2:CLUES_PZ1;
+    for(let [txt,l,b,col] of clues){
+      let a=xy(l,b);if(!a)continue;
+      ctx.fillStyle=col;ctx.strokeStyle='#061520';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]-5.5);ctx.lineTo(a[0]+5.5,a[1]);ctx.lineTo(a[0],a[1]+5.5);ctx.lineTo(a[0]-5.5,a[1]);ctx.closePath();ctx.fill();ctx.stroke();
+      if(zoom>=1.35||((txt.startsWith('08')||txt.startsWith('09'))&&zoom>=1.2))label([l,b-2.6],txt,col,'bold 11px sans-serif');
+    }
+  }
+  if(mode===6){
+    if(showOrbit){
+      const orb=Array.from({length:361},(_,i)=>{let th=i*D,x=Math.cos(th),y=Math.sin(th)*.5,z=Math.sin(th)*Math.sin(60*D);return [Math.atan2(y,x)/D,Math.asin(cl(z,-1,1))/D]});
+      ctx.lineWidth=1.8;ctx.setLineDash([7,5]);line(orb,'#ffe47a99');ctx.setLineDash([]);
+      if(epochIdx===2){
+        const pole=V(-90,30),e1=[1,0,0],e2=[0,Math.sin(30*D),Math.cos(30*D)];
+        const cap=Array.from({length:361},(_,i)=>{let th=i*D,c65=Math.cos(65*D),s65=Math.sin(65*D);return ll(pole.map((v,j)=>v*c65+(e1[j]*Math.cos(th)+e2[j]*Math.sin(th))*s65))});
+        ctx.lineWidth=2.0;ctx.setLineDash([5,4]);line(cap,'#67f3ffcc');ctx.setLineDash([]);
+        label([-90,34.5],'轨道极点 (90°W_M,30°N)','#67f3ff','bold 11px sans-serif');
+        label([-25,62],'重峦陆 65° 净空界（距航道 ≥3336 km）','#67f3ff','bold 11px sans-serif');
+      }
+      const pzPts=TRACKS['08'];
+      for(let i=1;i<=epochIdx;i++){
+        ctx.lineWidth=2.4;
+        line(sampleArc(pzPts[i-1],pzPts[i],40),'#ffdf5e');
+      }
+      if(epochIdx>=2&&epochIdx<=4){
+        const pt=pzPts[epochIdx];
+        const near=epochIdx===2?['04',TRACKS['04'][2][0],TRACKS['04'][2][1],6140]:epochIdx===3?['04',TRACKS['04'][3][0],TRACKS['04'][3][1],7203]:['12',TRACKS['12'][4][0],TRACKS['12'][4][1],3200];
+        ctx.lineWidth=1.6;ctx.setLineDash([4,4]);line(sampleArc(pt,[near[1],near[2]],32),'#9dffbecc');ctx.setLineDash([]);
+        const mid=slerpLL(pt,[near[1],near[2]],.45);
+        label([mid[0],mid[1]-14],'最近陆架('+near[0]+') 瞬时净距 '+near[3]+' km（扣PZ-1半径 '+Math.round(near[3]-798)+' km）','#a6ffcf','bold 11px sans-serif');
+      }
+    }
+    if(epochIdx===0)label([-50,2],'元陆 (01+02+03+09)','#ffe8b8','bold 14px serif');
+    if(epochIdx===2){label([-62,20],'重峦陆主体（15微收至-33°,8°N）','#ffe8b8','bold 13px serif');label([-126,27],'06–07狭海','#7ee7ff','bold 11px sans-serif')}
+    if(epochIdx===3){label([90,68],'950 Ma · 90°E_M, 60°N（距1200 Ma = 12,009 km）','#fff288','bold 12px sans-serif')}
+    if(epochIdx===4){label([148,14],'700 Ma · 180°_M, 0°（越赤道对跖点）','#fff288','bold 12px sans-serif')}
+    if(epochIdx===6){
+      label([-36,4],'太初陆','#ffe8b8','bold 15px serif');
+      label([-54,26],'镜湖','#82e9ff','bold 12px serif');
+      label([-4,7],'回澜海（向东敞开）','#82e9ff','bold 12px serif');
+      label([10,-5],'北侧海道','#9ef3ff','bold 11px sans-serif');
+    }
+    for(let [cid] of PALEO_META){
+      let [lm,phi]=TRACKS[cid][epochIdx];
+      let isPz=cid==='08';
+      if(isPz){let a=xy(lm,phi);if(a){ctx.strokeStyle='#fff6a8';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(a[0],a[1],9,0,Math.PI*2);ctx.stroke()}}
+      if(names)label([lm,phi],isPz?'08 蓬舟':cid,isPz?'#fff275':'#ffffff','bold 12px monospace');
+    }
+  }
+  ctx.restore();
+}
+
+function draw(){
+W=C.width=C.clientWidth;H=C.height=C.clientHeight;R=zoom*(globe?.465*Math.min(W,H):Math.min(W,H*2)/Math.PI/2);B=[V(lon,lat),V(lon+90,0),V(lon,lat+90)];
+let im=ctx.createImageData(W,H),buf=new Uint32Array(im.data.buffer)
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let p=inv(x,y);if(p)buf[y*W+x]=tex[idx(p)]}
+ctx.putImageData(im,0,0)
+function line(points,color){ctx.strokeStyle=color;ctx.beginPath();let prev;for(let p of points){let a=xy(...p);if(a){if(prev&&Math.abs(prev[0]-a[0])<R)ctx.lineTo(...a);else ctx.moveTo(...a)}prev=a}ctx.stroke()}
+if(grid){for(let l=-180;l<180;l+=30)line(Array.from({length:181},(_,i)=>[l,i-90]),'#ffffff44');for(let b=-60;b<=60;b+=30)line(Array.from({length:361},(_,i)=>[i-180,b]),'#ffffff44')}
+if(zones){for(let b of [-64,-26,0,26,64])line(Array.from({length:361},(_,i)=>[i-180,b]),b===0?'#ffffffaa':Math.abs(b)===64?'#91d8fbdd':'#f0c27cdd')}
+if(mode===3||mode===4)arrows();
+function label(p,str,color,font='bold 15px sans-serif'){let a=xy(...p);if(!a)return;ctx.textAlign='center';ctx.font=font;ctx.strokeStyle='#071e32cc';ctx.lineWidth=3.6;ctx.strokeText(str,...a);ctx.fillStyle=color;ctx.fillText(str,...a)}
+if(zones){for(let b of [-64,-26,0,26,64])label([globe?lon:wrap(lon-125/zoom),b],b===0?'赤道':(b>0?'N':'S')+Math.abs(b)+'° '+(Math.abs(b)===64?'极圈':'回归线'),Math.abs(b)===64?'#91d8fb':'#f0c27c','bold 12px sans-serif')}
+drawGeologyVectors(line,label);
+if(names&&mode!==6)L.forEach(([n,l,b],i)=>label([l,b],n,geoFocus<0&&i===m?'#ffe195':'white'))
+ctx.lineWidth=1.6;if((mode<3||mode===5||manual)&&mode!==6)line(path,'#fff3c4');if(path.length&&(mode<3||mode===5||manual)&&mode!==6){label(path[0],'A','#ffe195');if(!pending)label(path.at(-1),'B','#ffe195')}}
+function section(a,b){pending=false;let angle=Math.acos(cl(dot(a,b),-1,1));let tangent=b.map((x,j)=>x-dot(a,b)*a[j]),norm=Math.hypot(...tangent);if(norm<1e-10){let ref=Math.abs(a[2])<.9?[0,0,1]:[1,0,0];tangent=ref.map((x,j)=>x-dot(ref,a)*a[j]);norm=Math.hypot(...tangent)}tangent=tangent.map(x=>x/norm);path=Array.from({length:301},(_,i)=>{let t=angle*i/300;return ll(a.map((x,j)=>x*Math.cos(t)+tangent[j]*Math.sin(t))) });
+let c=$('profile'),g=c.getContext('2d');c.width=c.clientWidth||246;c.height=118;g.clearRect(0,0,c.width,c.height);
+const gArr=pzOpt?geo2:geo1;
+let z=path.map(p=>Z[idx(p)]),lo=Math.min(-100,...z),hi=Math.max(100,...z),Y=x=>19+78*(hi-x)/(hi-lo);
+z.forEach((x,i)=>{let k=idx(path[i]),gu=gArr[k];g.fillStyle=mode===5&&gu===81?'#fae06b':mode===5&&gu===82?'#2fa6b5':land[k]?(x<0?'#aaa1e1':'#ddc593'):'#4789ab';g.fillRect(i*c.width/301,Y(0),c.width/301+1,Y(x)-Y(0))});
+g.fillStyle='#bdd6df';g.fillRect(0,Y(0),c.width,1);g.font='11px monospace';g.fillText('A '+Math.round(hi)+' m',2,12);g.fillText(Math.round(lo)+' m',2,113);g.fillText('B',c.width-14,12);$('length').textContent='剖面弧长约 '+Math.round(angle*PLANET_RADIUS)+' km · 基准面 0 m';$('hint').textContent=mode===6?'古陆纪元为位置量级示意，切换其他层可测地形剖面':'在图上点两处重绘剖面'}
+
+function select(i,focus=true){geoFocus=-1;manual=false;m=i;if(mode===6){mode=0;paint()}
+let [n,l,b,x,y,,avg,peak,desc]=L[i],[A,mean,min,low,actualPeak,high]=metrics[i];$('title').textContent=n;$('detail').innerHTML='<p>'+desc+'</p>'+[['面积',A.toFixed(1)+' 万 km²'],['平均海拔',mean+' m'],['最低 / 最高',min+' / '+actualPeak+' m'],['低于 500 m',low.toFixed(1)+'%'],['≥ 3000 m',high.toFixed(1)+'%']].map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('');
+if(focus){lon=l;lat=b;globe=true;zoom=.88/Math.sin((i===8?47:Math.max(x,y)+8)*D)}
+let f=s=>axes[i][0].map((a,j)=>a*Math.cos(s)+axes[i][1][j]*Math.sin(s)),d=(i===8?36:x*.88)*D;section(f(-d),f(d));sync();draw()}
+
+function showPengzhouPanel(focus=true){
+  geoFocus=0;manual=true;if(mode!==5){mode=5;tect=true;paint()}
+  const baseSt=pzOpt?pz2Stats:pz1Stats;let dzS=0,db28=0,dm=0;for(let k=0;k<N;k++)if(baseSt.mask[k]===2){let a=pxWan(k);dzS+=Z[k]*a;if(Z[k]>=-2800)db28+=a;dm=Math.min(dm,Z[k])}const st={...baseSt,meanZ:Math.round(dzS/baseSt.subW),pct28:(100*db28/baseSt.subW).toFixed(1)};
+  $('title').textContent=pzOpt?'08 蓬舟 · 东缘备选 PZ-2':'08 蓬舟 · 南缘首选 PZ-1';
+  $('detail').innerHTML='<p><span class=tag>地质构造单元 · 非第十洲</span>'+(pzOpt?'沿瀛洲东—东南外海弧前外侧延伸（#06 北远岛—东浅礁群—#12 南远岛），水下浅于 −2800 m 占 '+st.pct28+'%，呈约 4,496 km 狭长微陆脊。':'位于瀛洲南—东南外缘（对应「南侧靠上回澜海湾口南岬」），连接 #07 西残岛与 #12/#20 东残岛（同源古岩脉带相距约 1,950 km），与主岛两列年轻火山岛弧严格分开。')+'</p>'
+    +[['总大陆地壳',st.totW.toFixed(2)+' 万 km²'],['出露古老残岛',st.expW.toFixed(2)+' 万 km² ('+(100*st.expW/st.totW).toFixed(2)+'%)'],['沉没减薄陆壳',st.subW.toFixed(2)+' 万 km² ('+(100*st.subW/st.totW).toFixed(2)+'%)'],['沉没区均深',st.meanZ+' m（'+(isoMode===0?'冻结DEM':isoMode===1?'抬升无补偿':'容量补偿Iso')+'）'],['≤2800m水深占比',st.pct28+'%'],['实验海平面偏移',isoMode===0?'0.000 m（原版）':isoMode===1?'+'+isoStats.slr.toFixed(3)+' m（预警:'+isoStats.connPx+'格）':'0.000 m（深海补偿）']].map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('');
+  if(focus){globe=true;lon=pzOpt?54:47;lat=pzOpt?-6:-14;zoom=pzOpt?1.85:2.15}
+  if(pzOpt)section(V(60.5,9.4),V(54.8,-23.8));else section(V(38.5,-15.8),V(56.5,-24.8));
+  sync();draw();
+}
+
+function showCratonOverview(){
+  geoFocus=1;mode=5;tect=true;globe=false;lon=0;lat=0;zoom=1;paint();
+  $('title').textContent='十六陆核与地壳构成';
+  $('detail').innerHTML='<p><span class=tag>岩石谱系 ≠ 现代板块</span>区分太古—古元古代<b>原始克拉通陆核</b>（占现代陆壳约 20.8%）与元古—显生宙<b>造山/盆地增生陆壳</b>，严格满足三大 &gt; 五中 &gt; 八小：</p>'
+    +[['三大陆核 (01–03)','928.5 – 971.3 万 km²'],['五中陆核 (04–08)','200.0 – 401.5 万 km²'],['八小陆核 (09–16)','66.5 – 180.3 万 km²'],['后世造山与盆地壳','21,726.9 万 km²'],['瀛洲年轻火山弧','758.0 万 km²'],['现代程序板块','P00–P13（14分区）']].map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('');
+  section(V(-22,28),V(28,36));sync();draw();
+}
+
+function showEpochPanel(idx,focus=false){
+  epochIdx=idx;geoFocus=2;mode=6;
+  if(focus){globe=false;lon=0;lat=0;zoom=1}
+  paint();
+  const ep=EPOCHS[idx];
+  $('title').textContent=ep.title;
+  $('detail').innerHTML='<p><span class=tag>深幔参考系 · 候选示意</span>'+ep.desc+'</p>'
+    +[['距今年代',ep.ma===0?'0（现代归位）':ep.ma+' Ma（'+ep.short.split(' ')[0]+'年前）'],['08 蓬舟状态',ep.pz],['古地磁约束','仅约束古纬度，古经度为候选'],['说明',ep.note]].map(([a,b])=>'<div><span>'+a+'</span><b style="text-align:right;font-size:12px">'+b+'</b></div>').join('');
+  sync();draw();
+}
+
+function buttons(el,arr,fn,cls=''){arr.forEach((a,i)=>{let b=document.createElement('button');if(cls)b.className=cls;b.textContent=a;b.onclick=()=>fn(i);$(el).append(b)})}
+function sync(){
+  for(let [el,i] of [['views',+globe],['layers',mode],['seasons',season+1],['list',geoFocus<0?m:-1],['geolist',geoFocus],['epochs',epochIdx]])
+    [...$(el).children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('grid').classList.toggle('on',grid);$('zones').classList.toggle('on',zones);$('names').classList.toggle('on',names);
+  $('tect').classList.toggle('on',tect);$('orbitbtn').classList.toggle('on',showOrbit);
+  $('pzbtn').textContent=pzOpt?'蓬舟: 东缘PZ-2':'蓬舟: 南缘PZ-1';
+  $('pzbtn').classList.toggle('on',pzOpt===1);
+  $('isobtn').textContent=['DEM: 冻结原版','DEM: 无补偿+2.69m','DEM: 容量补偿Iso'][isoMode];
+  $('isobtn').classList.toggle('on',isoMode>0);
+  $('epochbar').style.display=mode===6?'flex':'none';
+}
+buttons('views',['世界全图','球面'],i=>{globe=!!i;zoom=1;if(!i)lat=lon=0;sync();draw()});
+buttons('seasons',['北冬','二分','北夏'],i=>{season=i-1;update()});
+buttons('layers',['高程','山影','板块','风带','洋流','陆核与构造','古陆纪元'],i=>{
+  mode=i;
+  if(i===5){tect=true;if(geoFocus<0)showCratonOverview();else{paint();sync();draw()}return}
+  if(i===6){showEpochPanel(epochIdx,false);return}
+  if(geoFocus===2)select(m,false);
+  paint();sync();draw();
+});
+buttons('list',L.map(x=>x[0]),select);
+buttons('geolist',['08 蓬舟','十六陆核','古陆纪元'],i=>{if(i===0)showPengzhouPanel(true);else if(i===1)showCratonOverview();else showEpochPanel(epochIdx,true)},'geo-btn');
+buttons('epochs',EPOCHS.map(e=>e.short),i=>showEpochPanel(i,false),'geo-btn');
+
+$('tect').onclick=()=>{tect=!tect;sync();draw()};
+$('pzbtn').onclick=()=>{pzOpt=1-pzOpt;if(mode!==5){mode=5;tect=true}paint();if(geoFocus===0)showPengzhouPanel(false);else{sync();draw()}};
+$('isobtn').onclick=()=>{applyIsoMode((isoMode+1)%3);if(mode===6)mode=5;paint();if(geoFocus===0)showPengzhouPanel(false);else{sync();draw()}};
+$('orbitbtn').onclick=()=>{showOrbit=!showOrbit;sync();draw()};
+$('zones').onclick=()=>{zones=!zones;sync();draw()};$('grid').onclick=()=>{grid=!grid;sync();draw()};$('names').onclick=()=>{names=!names;sync();draw()};
+$('home').onclick=()=>{globe=false;zoom=1;lon=lat=0;if(mode===6)showEpochPanel(epochIdx,false);else if(geoFocus===0)showPengzhouPanel(false);else if(geoFocus===1)showCratonOverview();else select(m,false)};
+function scale(t){zoom=cl(zoom*t,1,8);draw()}
+$('add').onclick=()=>scale(1.25);$('sub').onclick=()=>scale(.8);C.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.87:1/.87)}
+let drag,raf;C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,lon,lat,false]}
+C.onpointermove=e=>{let x=e.offsetX,y=e.offsetY;if(drag){let [a,b,l,t]=drag;if(Math.hypot(x-a,y-b)>4)drag[4]=true;if(drag[4]){lon=wrap(l+(a-x)/R/D);lat=cl(t+(y-b)/R/D,-90,90);cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}return}
+let p=inv(x,y);if(p){let k=idx(p);
+if(mode===6){
+  let code=paleoGrid[k],nm=code===0?'古大洋':code===250?'古陆表浅海/陆架缘':GMETA[code]?.[0]||'古陆块';
+  $('read').textContent=EPOCHS[epochIdx].short+' · 深幔系 λ_M '+p[0].toFixed(1)+'° φ '+p[1].toFixed(1)+'° · '+nm;return;
+}
+let g=(pzOpt?geo2:geo1)[k],[gnm,gtier]=GMETA[g]||['大洋',''];
+$('read').textContent=(land[k]?L[id[k]][0]:'海洋')+'　'+p.map(x=>x.toFixed(1)+'°').join(' ')+'　'+Math.round(Z[k])+' m';
+if(mode===2||mode===5)$('read').textContent+=' · '+gnm+(gtier?'['+gtier+']':'')+' · 板块 P'+String(pl[k]).padStart(2,'0');
+if(mode===3||mode===4){let i=cell(...p),v=mode===3?air[i]:flow[i];if(v&&(mode===3||wet[i]&&!land[k]))$('read').textContent+=' · '+(mode===3?'风':'流')+'向 '+((Math.round(Math.atan2(...v)/D)+360)%360)+'°'}}}
+C.onpointercancel=()=>drag=null;C.onpointerup=e=>{let p=inv(e.offsetX,e.offsetY),ok=drag&&!drag[4];drag=null;if(!ok||!p||mode===6)return;manual=true;if(!pending){path=[p];pending=true;$('hint').textContent='再点一处设定 B 点';$('profile').width=200;$('length').textContent=''}else section(V(...path[0]),V(...p));draw()}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=C.toDataURL();a.download='Shanhai-V06B-Iso-map.png';a.click()}
+generate();initGeology();initIsoExperiment();climate();paint();select(0,false);$('read').textContent='移动指针查看经纬度、高程、陆核与板块';window.onresize=draw
+</script>

@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "project": "62841 山海创始史 R01-4B · PZ-1-Iso 水量守恒实验核算",
+    "date": "2026-12-31",
+    "branch_html": "Shanhai-V06B-Iso.html（独立实验分支，保留 Shanhai-V06B.html 原版）",
+    "original_V06B_Z_sha256": "d4333d02d8b874fe34d20cda280ff1988ccef5b43f7bec418aa4539f85255b97",
+    "original_V06B_land_sha256": "0d2bf5f24e3aed60a19534b84139564ca34c35786e4c042a6155cf41f0bd0a6c",
+    "compensated_Z_f32_sha256": "6aec76b360c44681394dab72cd6c8ce555553535b7097540b10ce091ff6dedfa",
+    "coastline_pixels_changed": 0,
+    "seawater_mass_note": "以恒定海水密度近似等价容积守恒（未计热膨胀/盐度变化）"
+  },
+  "baseline_ocean": {
+    "ocean_area_km2": 455225380.88,
+    "ocean_volume_km3": 1759500179.37,
+    "mean_dem_depth_m": 3865.12,
+    "note_vs_scenario": "交接文档目标海水质量 1.82e21 kg (均深~4 km)，V06 DEM 静态容积均深 3,865.1 m（偏浅约 3.4%）"
+  },
+  "uplift_patch_PZ1_Iso": {
+    "formula": "targetZ = -1850 + (Z + 2400) * 0.22  (仅作用于 PZ-1 沉没区且 Z < -2400 m)",
+    "affected_ocean_pixels": 440,
+    "affected_area_wan_km2": 80.6968,
+    "mean_uplift_m": 1519.58,
+    "depth_range_after_m": [
+      -2383.9,
+      -1850.7
+    ],
+    "displaced_volume_km3": 1226252.74,
+    "displaced_volume_wan_km3": 122.6253,
+    "dragon_quick_estimate_wan_km3": 122.66,
+    "difference_pct_vs_dragon": -0.028
+  },
+  "no_compensation_diagnostic": {
+    "equivalent_global_slr_m": 2.6937,
+    "positive_land_pixels_below_slr": 2011,
+    "positive_land_area_below_slr_wan_km2": 275.08,
+    "pixels_floored_at_2m_by_V05_formula": 1730,
+    "pixels_strictly_between_2m_and_slr": 281,
+    "directly_coastal_adjacent_pixels": 1847,
+    "ocean_connected_bfs_flood_pixels": 1942,
+    "ocean_connected_bfs_flood_wan_km2": 266.4,
+    "excluded_mingzhou_subglacial_negative_pixels": 17744,
+    "dragon_static_count_comparison": 1906,
+    "artifact_note": "V05/V06 generate() 使用 Math.max(2, ...) 将低平海岸强制截断为 2.0 m，因此 1,730 个像元集中在正好 2.0 m，并非真实海岸微地形；静态淹没估算不可直接视作现实海岸灾害。",
+    "by_continent_below_slr": {
+      "玄洲": {
+        "pixels": 509,
+        "area_wan_km2": 46.32
+      },
+      "苍洲": {
+        "pixels": 351,
+        "area_wan_km2": 45.94
+      },
+      "神州": {
+        "pixels": 248,
+        "area_wan_km2": 42.96
+      },
+      "昆洲": {
+        "pixels": 132,
+        "area_wan_km2": 24.53
+      },
+      "瀛洲": {
+        "pixels": 121,
+        "area_wan_km2": 23.46
+      },
+      "长洲": {
+        "pixels": 159,
+        "area_wan_km2": 26.12
+      },
+      "幽洲": {
+        "pixels": 210,
+        "area_wan_km2": 33.41
+      },
+      "炎洲": {
+        "pixels": 158,
+        "area_wan_km2": 23.03
+      },
+      "溟洲": {
+        "pixels": 123,
+        "area_wan_km2": 9.3
+      }
+    }
+  },
+  "abyssal_compensation_scheme": {
+    "rule": "在 PZ-1 之外且 Z < -3,800 m 的深海盆地像元上均匀加深，精确抵消 122.6253 万 km³ 排开容积",
+    "affected_deep_ocean_pixels": 239334,
+    "affected_deep_ocean_area_wan_km2": 30573.71,
+    "uniform_deepening_m": 4.0108,
+    "pct_of_3800m_depth": 0.1055,
+    "volume_residual_f64_km3": -2.146e-05,
+    "volume_residual_f32_km3": -20.16,
+    "equivalent_slr_residual_f32_mm": -0.0443
+  },
+  "scientific_boundary_notes": {
+    "numerical_compensation_disclaimer": "深海盆地 (Z < -3,800 m) 均匀加深 4.0108 m 仅属于保持全球海水容积/质量守恒的数值处理，不等同于真实行星地壳—地幔地质均衡机制。",
+    "kinematics_clearance_disclaimer": "对 1000 / 950 / 700 Ma 离散时间节点的轮廓与陆架净空检验仅表明抽样节点无碰撞，不等同于 1200–250 Ma 全程连续运动学的无碰撞证明；古地磁倾角仅约束古纬度，不独立恢复古经度。",
+    "baseline_status": "V06B 保留为原始冻结科学对照组；V06B-Iso 在完成补遗审查后作为 R01-4C 全球气候研究的有条件候选工作底图。"
+  }
+}
